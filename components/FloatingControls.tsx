@@ -1,0 +1,271 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { FloatingControlsProps, FilterMode } from '../types';
+import { RippleButton } from './RippleButton';
+import { Dropdown, DropdownItem } from './Dropdown';
+import { BlobTabs } from './BlobTabs';
+import { BlobSegmentedControl } from './BlobSegmentedControl';
+import { Badge } from './Badge';
+import { useMagnetic } from '../hooks/useMagnetic';
+
+// Extended props to include aspect ratio control
+interface ExtendedFloatingControlsProps extends FloatingControlsProps {
+    cardShape?: 'square' | 'portrait' | 'wide';
+    onSetCardShape?: (shape: 'square' | 'portrait' | 'wide') => void;
+}
+
+/**
+ * FloatingControls component
+ * The main navigation dock for the application.
+ */
+export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = ({ 
+  onResetKey, 
+  onClearPantry,
+  onDeliveries,
+  onStyleGuide,
+  filterMode,
+  onSetFilter,
+  searchQuery,
+  onSearchChange,
+  cartCount,
+  onOpenCart,
+  variant = 'responsive',
+  cardShape = 'portrait',
+  onSetCardShape
+}) => {
+  const [searchOpen, setSearchOpen] = useState(false);
+  
+  // Refs for Search Logic
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  
+  // State for interactions
+  const [isPressed, setIsPressed] = useState(false);
+  const [isPinned, setIsPinned] = useState(false);
+  const [isSearchPressed, setIsSearchPressed] = useState(false);
+  const [activeAction, setActiveAction] = useState<string | null>(null);
+
+  // Use Magnetic Hook
+  const magnetic = useMagnetic(dockRef, {
+      strength: 0.2,
+      threshold: 200
+  });
+
+  const triggerAction = (actionId: string, callback: () => void) => {
+    setActiveAction(actionId);
+    setTimeout(() => {
+        callback();
+        setActiveAction(null);
+    }, 300);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
+        if (!searchQuery) {
+            setSearchOpen(false);
+        }
+      }
+    };
+    if (searchOpen) document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [searchOpen, searchQuery]);
+
+  useEffect(() => {
+    if (searchOpen && searchInputRef.current) searchInputRef.current.focus();
+  }, [searchOpen]);
+
+  // STYLES
+  const PANEL_BASE = "bg-white border-glass shadow-[var(--shadow-glass)]";
+  const ICON_BTN_BASE = `w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-gray-400 transition-all duration-[var(--duration-slow)] ease-[var(--ease-out)] hover:text-[var(--primary)] hover:scale-105 active:scale-95`;
+  
+  // LAYOUT LOGIC
+  const isMobile = variant === 'mobile';
+  const isDesktop = variant === 'desktop';
+  const isResponsive = variant === 'responsive';
+
+  const containerClasses = `
+    z-50 pointer-events-auto font-sans
+    ${isPinned ? 'absolute' : 'fixed'} 
+    transition-all duration-[var(--duration-slower)] ease-[var(--ease-out)]
+    ${isMobile ? 'bottom-0 left-0 right-0 p-4 pb-[env(safe-area-inset-bottom,20px)] flex flex-row items-center justify-between gap-2 bg-gradient-to-t from-white/90 to-transparent' : ''}
+    ${isDesktop ? 'top-6 right-6 w-auto flex flex-row items-center justify-end gap-4' : ''}
+    ${isResponsive ? 'bottom-0 left-0 right-0 p-4 pb-[env(safe-area-inset-bottom,20px)] md:pb-0 md:p-0 md:left-auto md:right-6 md:bottom-auto md:top-6 md:w-auto flex flex-row items-center justify-between md:justify-end gap-2 md:gap-4 md:bg-none bg-gradient-to-t from-white/90 to-transparent md:from-transparent' : ''}
+  `;
+
+  // Dynamic Class for Search Bar Expansion
+  const searchClasses = `
+    relative h-10 md:h-12 transition-all duration-[var(--duration-slower)] ease-[var(--ease-spring)] 
+    ${isSearchPressed ? 'scale-95' : ''}
+    ${isMobile ? (searchOpen ? 'w-full flex-1' : 'w-10') : ''}
+    ${isDesktop ? (searchOpen ? 'w-64' : 'w-12') : ''}
+    ${isResponsive ? (searchOpen ? 'w-full md:w-64 flex-1' : 'w-10 md:w-12') : ''}
+  `;
+
+  // Visibility logic for filter container (hides on mobile when search is open)
+  const filterContainerClasses = `
+    relative flex items-center h-10 md:h-12 ${PANEL_BASE} rounded-full select-none
+    transition-all duration-[var(--duration-slow)] 
+    ${isPressed ? 'scale-95' : ''}
+    ${isMobile ? (searchOpen ? 'hidden' : 'flex flex-1 justify-center') : ''}
+    ${isDesktop ? 'flex' : ''}
+    ${isResponsive ? (searchOpen ? 'hidden md:flex' : 'flex') + ' flex-1 md:flex-none justify-center' : ''}
+  `;
+
+  // Magnetic only applies if not mobile (or responsive desktop mode)
+  const x = (isDesktop || (isResponsive && !isMobile)) ? magnetic.x : 0;
+  const y = (isDesktop || (isResponsive && !isMobile)) ? magnetic.y : 0;
+
+  return (
+    <div 
+        ref={dockRef}
+        data-component="floating-controls"
+        className={containerClasses} 
+        style={{
+            transform: `translate3d(${x}px, ${y}px, 0)`,
+        }}
+        role="navigation" 
+        aria-label="Main Navigation"
+    >
+      
+      {/* --- LEFT GROUP: EXPANDABLE SEARCH --- */}
+      <div 
+         ref={searchContainerRef}
+         onMouseDown={() => setIsSearchPressed(true)}
+         onMouseUp={() => setIsSearchPressed(false)}
+         onMouseLeave={() => setIsSearchPressed(false)}
+         className={searchClasses}
+      >
+        <div className={`absolute left-0 top-0 bottom-0 ${PANEL_BASE} rounded-full flex items-center overflow-hidden bg-white ${searchOpen ? 'w-full pr-1' : 'w-full justify-center cursor-pointer hover:bg-gray-50'}`}>
+             <RippleButton 
+                onClick={() => setSearchOpen(!searchOpen)} 
+                className={`shrink-0 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center text-[var(--primary)] z-10 outline-none hover:scale-110 active:scale-90 transition-transform`}
+                noBlobClass
+                aria-label={searchOpen ? "Close Search" : "Open Search"}
+                aria-expanded={searchOpen}
+            >
+                <i className={`fas ${searchOpen && searchQuery ? 'fa-times' : 'fa-search'} text-lg`}></i>
+            </RippleButton>
+            
+            <input 
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                className={`bg-transparent outline-none text-sm font-bold text-gray-700 placeholder-gray-400 h-full w-full pr-4 transition-opacity duration-[var(--duration-slow)] ease-[var(--ease-out)] ${searchOpen ? 'opacity-100 delay-100' : 'opacity-0 w-0'}`}
+                placeholder="Search pantry..."
+                aria-hidden={!searchOpen}
+                tabIndex={searchOpen ? 0 : -1} 
+            />
+        </div>
+      </div>
+
+      {/* --- MIDDLE GROUP: BLOB TABS --- */}
+      <div 
+        onMouseDown={() => setIsPressed(true)}
+        onMouseUp={() => setIsPressed(false)}
+        onMouseLeave={() => setIsPressed(false)}
+        className={filterContainerClasses}
+      >
+        <BlobTabs 
+            options={[
+                { id: 'all', label: 'All' },
+                { id: 'saved', label: 'Saved' },
+                { id: 'history', label: 'History' },
+            ]}
+            value={filterMode}
+            onChange={(val) => onSetFilter(val as FilterMode)}
+            className="h-full w-full"
+        />
+      </div>
+
+      {/* --- RIGHT GROUP: CART & MENU --- */}
+      <div className="flex items-center gap-2 md:gap-4 shrink-0">
+          
+          {/* Cart with Notification Badge */}
+          <RippleButton 
+            onClick={onOpenCart}
+            className={`${ICON_BTN_BASE} ${PANEL_BASE} relative`}
+            aria-label={`Open Cart, ${cartCount} items`}
+            pressScale={0.85}
+          >
+            <i className="fas fa-shopping-bag text-lg"></i>
+            {cartCount > 0 && (
+                <div className="absolute top-0 right-0 translate-x-1 -translate-y-1">
+                    <Badge variant="notification" size="dot" className="border-2 border-white animate-bounce shadow-sm">
+                        {cartCount}
+                    </Badge>
+                </div>
+            )}
+          </RippleButton>
+
+          {/* Menu Dropdown */}
+          <Dropdown
+            align={isMobile ? "top-right" : "right"} 
+            trigger={
+                <RippleButton className={`${ICON_BTN_BASE} ${PANEL_BASE} hover:bg-gray-50`} aria-label="Open Menu" pressScale={0.85}>
+                    <i className="fas fa-ellipsis-v text-lg"></i>
+                </RippleButton>
+            }
+          >
+                <div className="p-3 pb-2 border-b border-gray-100 mb-2">
+                    <span className="text-[9px] font-black uppercase tracking-widest text-gray-400 block mb-2 px-2">Card Shape</span>
+                    <BlobSegmentedControl
+                        options={[
+                            { value: 'portrait', label: <i className="fas fa-mobile-alt" title="Portrait" /> },
+                            { value: 'square', label: <i className="fas fa-square" title="Square" /> },
+                            { value: 'wide', label: <i className="fas fa-video" title="Wide" /> }
+                        ]}
+                        value={cardShape}
+                        onChange={(val) => onSetCardShape?.(val as any)}
+                        hideSideBar
+                        className="w-full"
+                    />
+                </div>
+
+                <DropdownItem 
+                    icon={activeAction === 'clear' ? 'fa-check' : 'fa-trash-alt'} 
+                    label={activeAction === 'clear' ? 'CLEARED!' : 'CLEAR RECENTS'}
+                    onClick={() => triggerAction('clear', onClearPantry)}
+                    isActive={activeAction === 'clear'}
+                    bgClass="bg-red-50"
+                    colorClass="text-red-500"
+                />
+                <DropdownItem 
+                    icon={activeAction === 'deliveries' ? 'fa-check' : 'fa-truck'} 
+                    label={activeAction === 'deliveries' ? 'OPENING...' : 'DELIVERIES'}
+                    onClick={() => triggerAction('deliveries', onDeliveries)}
+                    isActive={activeAction === 'deliveries'}
+                    bgClass="bg-emerald-400"
+                    colorClass="text-white bg-[var(--primary)] hover:brightness-90 shadow-lg shadow-pink-200"
+                />
+                <div className="h-px bg-gray-100 my-1 mx-2"></div>
+                <DropdownItem 
+                    icon="fa-thumbtack"
+                    label={isPinned ? 'PINNED' : 'PIN CONTROLS'}
+                    onClick={() => setIsPinned(!isPinned)}
+                    isActive={isPinned}
+                    bgClass="bg-pink-50"
+                    colorClass="text-[var(--primary)]"
+                />
+                <DropdownItem 
+                    icon="fa-palette"
+                    label="STYLE GUIDE"
+                    onClick={() => triggerAction('styleguide', onStyleGuide)}
+                    isActive={activeAction === 'styleguide'}
+                    bgClass="bg-violet-50"
+                    colorClass="text-violet-500"
+                />
+                <DropdownItem 
+                    icon={activeAction === 'reset' ? 'fa-check' : 'fa-key'}
+                    label={activeAction === 'reset' ? 'RESET!' : 'RESET KEY'}
+                    onClick={() => triggerAction('reset', onResetKey)}
+                    isActive={activeAction === 'reset'}
+                    bgClass="bg-amber-50"
+                    colorClass="text-amber-500"
+                />
+          </Dropdown>
+      </div>
+    </div>
+  );
+};
