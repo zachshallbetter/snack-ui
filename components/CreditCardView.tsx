@@ -61,7 +61,7 @@ export const CreditCardView: React.FC<CreditCardViewProps> = ({
             <div
                 ref={rotateRef}
                 className={`
-                    relative w-full aspect-[1.586/1] rounded-[1.5rem]
+                    relative w-full aspect-[1.586/1] rounded-[var(--radius-md)]
                     transition-transform duration-500 ease-out transform-style-3d cursor-pointer shadow-xl
                     hover:shadow-2xl
                 `}
@@ -72,7 +72,7 @@ export const CreditCardView: React.FC<CreditCardViewProps> = ({
                 }}
             >
                 {/* --- FRONT FACE --- */}
-                <div className={`absolute inset-0 backface-hidden rounded-[1.5rem] overflow-hidden ${brandColors[brand]} p-6 flex flex-col justify-between text-white shadow-inner`}>
+                <div className={`absolute inset-0 backface-hidden rounded-[var(--radius-md)] overflow-hidden ${brandColors[brand]} p-6 flex flex-col justify-between text-white shadow-inner`}>
                     <TextureOverlay type="grain" opacity={0.3} />
                     
                     {/* Holographic Shine */}
@@ -120,7 +120,7 @@ export const CreditCardView: React.FC<CreditCardViewProps> = ({
                 </div>
 
                 {/* --- BACK FACE --- */}
-                <div className={`absolute inset-0 backface-hidden rounded-[1.5rem] overflow-hidden bg-gray-800 rotate-x-180 p-6 flex flex-col justify-between text-white shadow-inner`} style={{ transform: 'rotateX(180deg)' }}>
+                <div className={`absolute inset-0 backface-hidden rounded-[var(--radius-md)] overflow-hidden bg-gray-800 rotate-x-180 p-6 flex flex-col justify-between text-white shadow-inner`} style={{ transform: 'rotateX(180deg)' }}>
                     <TextureOverlay type="grid" opacity={0.1} />
                     
                     <div className="absolute top-6 left-0 right-0 h-10 bg-black"></div>

@@ -1,5 +1,5 @@
 import React, { useRef, useMemo, createRef } from 'react';
-import { RippleButton } from './RippleButton';
+
 import { Label } from './Typography';
 import { useBlobAnimation } from '../hooks/useBlobAnimation';
 
@@ -122,11 +122,11 @@ export const ShippingSelector: React.FC<ShippingSelectorProps> = ({
               {options.map((opt) => {
                 const isSelected = selectedId === opt.id;
                 return (
-                    <RippleButton
+                    <button
                         key={opt.id}
                         ref={optionRefs[opt.id]}
                         onClick={() => onChange(opt.id)}
-                        noBlobClass
+                       
                         className={`
                             relative w-full p-3 px-4 rounded-xl cursor-pointer transition-all duration-300 flex items-center justify-between group text-left
                             ${isSelected 
@@ -151,7 +151,7 @@ export const ShippingSelector: React.FC<ShippingSelectorProps> = ({
                         <span className={`text-xs font-black transition-colors ${isSelected ? 'text-[var(--primary)]' : 'text-gray-900'}`}>
                             {opt.price}
                         </span>
-                    </RippleButton>
+                    </button>
                 );
               })}
           </div>

@@ -4,7 +4,8 @@ import { CreditCardView } from '../CreditCardView';
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
 import { TextureOverlay } from '../TextureOverlay';
 import { BlobInput } from '../BlobInput';
-import { RippleButton } from '../RippleButton';
+import { ToggleGroup } from '../ToggleGroup';
+
 import { HeadingS, Label, Mono } from '../Typography';
 
 export const SectionWidgets: React.FC = () => {
@@ -32,15 +33,15 @@ export const SectionWidgets: React.FC = () => {
             <div className="space-y-8">
                  
                  {/* 1. SHIPPING VISUALIZER */}
-                 <div className="bg-gray-900 rounded-[2.5rem] p-6 text-white relative overflow-hidden shadow-xl">
+                 <div className="bg-gray-900 rounded-[var(--radius-xl)] p-6 text-white relative overflow-hidden shadow-xl">
                      {/* Abstract Map Background */}
                      <div className="absolute inset-0 opacity-20 pointer-events-none">
                          <div className="absolute top-1/2 left-4 w-3 h-3 bg-white rounded-full shadow-[0_0_10px_white]"></div>
                          <div className="absolute top-1/2 right-4 w-3 h-3 bg-white/30 rounded-full border border-white"></div>
                          {/* Route Line */}
-                         <svg className="absolute inset-0 w-full h-full">
+                         <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
                              <path 
-                                d="M 20 50% Q 50% 20 95% 50%" 
+                                d="M 20 50 Q 50 20 95 50" 
                                 fill="none" 
                                 stroke="white" 
                                 strokeWidth="2" 
@@ -62,26 +63,36 @@ export const SectionWidgets: React.FC = () => {
                          </div>
                      </div>
 
-                     <div className="grid grid-cols-2 gap-4 relative z-10">
-                         {/* Standard Option */}
-                         <RippleButton 
-                            onClick={() => setShippingMethod('std')}
-                            className={`flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all duration-300 ${shippingMethod === 'std' ? 'bg-white text-gray-900 border-white' : 'bg-transparent text-gray-400 border-gray-700 hover:border-gray-600'}`}
-                         >
-                             <i className="fas fa-truck text-2xl mb-2"></i>
-                             <span className="text-[10px] font-bold uppercase tracking-widest">Standard</span>
-                             <span className="text-[10px] opacity-60">Free</span>
-                         </RippleButton>
-
-                         {/* Express Option */}
-                         <RippleButton 
-                            onClick={() => setShippingMethod('exp')}
-                            className={`flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all duration-300 ${shippingMethod === 'exp' ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-[0_0_20px_rgba(255,71,133,0.4)]' : 'bg-transparent text-gray-400 border-gray-700 hover:border-gray-600'}`}
-                         >
-                             <i className="fas fa-rocket text-2xl mb-2"></i>
-                             <span className="text-[10px] font-bold uppercase tracking-widest">Express</span>
-                             <span className="text-[10px] opacity-80">+$12.00</span>
-                         </RippleButton>
+                     <div className="relative z-10">
+                         <ToggleGroup
+                             options={[
+                                 { 
+                                     value: 'std', 
+                                     label: (
+                                         <div className="flex flex-col items-center gap-1">
+                                             <i className="fas fa-truck text-xl mb-1"></i>
+                                             <span className="text-[10px] font-bold uppercase tracking-widest">Standard</span>
+                                             <span className="text-[9px] opacity-60">Free</span>
+                                         </div>
+                                     )
+                                 },
+                                 { 
+                                     value: 'exp', 
+                                     label: (
+                                         <div className="flex flex-col items-center gap-1">
+                                             <i className="fas fa-rocket text-xl mb-1"></i>
+                                             <span className="text-[10px] font-bold uppercase tracking-widest">Express</span>
+                                             <span className="text-[9px] opacity-80">+$12.00</span>
+                                         </div>
+                                     )
+                                 }
+                             ]}
+                             value={shippingMethod}
+                             onChange={(val) => setShippingMethod(val as 'std' | 'exp')}
+                             variant="dark"
+                             blobColor="bg-[var(--primary)]"
+                             className="bg-transparent border-gray-700"
+                         />
                      </div>
                  </div>
 
@@ -92,10 +103,10 @@ export const SectionWidgets: React.FC = () => {
                      <div className="flex flex-col gap-3">
                          {/* Credit Card Option */}
                          <div className={`rounded-[2rem] border transition-all duration-300 overflow-hidden ${paymentMethod === 'card' ? 'bg-white border-pink-200 shadow-lg scale-[1.02]' : 'bg-white border-gray-100 hover:border-gray-200'}`}>
-                             <RippleButton 
+                             <button 
                                 onClick={() => setPaymentMethod('card')}
                                 className="w-full p-4 flex items-center justify-between text-left"
-                                noBlobClass
+                               
                              >
                                  <div className="flex items-center gap-4">
                                      <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${paymentMethod === 'card' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-400'}`}>
@@ -106,7 +117,7 @@ export const SectionWidgets: React.FC = () => {
                                  <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'card' ? 'border-[var(--primary)]' : 'border-gray-200'}`}>
                                      {paymentMethod === 'card' && <div className="w-2 h-2 rounded-full bg-[var(--primary)]"></div>}
                                  </div>
-                             </RippleButton>
+                             </button>
                              
                              {/* Embedded Form */}
                              <div className={`transition-all duration-500 ease-spring overflow-hidden ${paymentMethod === 'card' ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>
@@ -133,10 +144,10 @@ export const SectionWidgets: React.FC = () => {
 
                          {/* Apple Pay Option */}
                          <div className={`rounded-[2rem] border transition-all duration-300 ${paymentMethod === 'apple' ? 'bg-black text-white border-black shadow-lg scale-[1.02]' : 'bg-white border-gray-100'}`}>
-                             <RippleButton 
+                             <button 
                                 onClick={() => setPaymentMethod('apple')}
                                 className="w-full p-4 flex items-center justify-between text-left"
-                                noBlobClass
+                               
                              >
                                  <div className="flex items-center gap-4">
                                      <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${paymentMethod === 'apple' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-400'}`}>
@@ -147,7 +158,7 @@ export const SectionWidgets: React.FC = () => {
                                  <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'apple' ? 'border-white' : 'border-gray-200'}`}>
                                      {paymentMethod === 'apple' && <div className="w-2 h-2 rounded-full bg-white"></div>}
                                  </div>
-                             </RippleButton>
+                             </button>
                          </div>
                      </div>
                  </div>
@@ -225,10 +236,10 @@ export const SectionWidgets: React.FC = () => {
                                 />
                              </div>
 
-                             <RippleButton className="w-full py-4 bg-gray-900 text-white rounded-xl font-black text-xs uppercase tracking-[0.2em] shadow-lg hover:bg-[var(--primary)] hover:shadow-pink-200 transition-all active:scale-95 group transform-gpu">
+                             <button className="w-full py-4 bg-gray-900 text-white rounded-xl font-black text-xs uppercase tracking-[0.2em] shadow-lg hover:bg-[var(--primary)] hover:shadow-pink-200 transition-all active:scale-95 group transform-gpu">
                                  <span className="group-hover:hidden">Confirm & Pay</span>
                                  <span className="hidden group-hover:inline-block animate-pulse">Process Payment</span>
-                             </RippleButton>
+                             </button>
                          </div>
 
                          {/* Jagged Bottom Edge (SVG) */}

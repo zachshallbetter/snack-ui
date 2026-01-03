@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { RippleButton } from '../RippleButton';
+
 
 const DESIGN_SYSTEM = [
   { id: 'section-01', label: 'Typography', number: '01' },
@@ -15,19 +15,20 @@ const DESIGN_SYSTEM = [
 ];
 
 const COMPONENT_SYSTEM = [
-  { id: 'section-11', label: 'Rich Widgets', number: '11' },
-  { id: 'section-12', label: 'Cards', number: '12' },
-  { id: 'section-13', label: 'Collections', number: '13' },
-  { id: 'section-14', label: 'Bundles', number: '14' },
-  { id: 'section-15', label: 'Card States', number: '15' },
-  { id: 'section-16', label: 'Modals', number: '16' },
-  { id: 'section-17', label: 'Loading', number: '17' },
-  { id: 'section-18', label: 'Navigation', number: '18' },
-  { id: 'section-19', label: 'Data Display', number: '19' },
-  { id: 'section-20', label: 'Notifications', number: '20' },
-  { id: 'section-21', label: 'Media', number: '21' },
-  { id: 'section-22', label: 'Layout & Headers', number: '22' },
-  { id: 'section-23', label: 'Dashboard', number: '23' },
+  { id: 'section-11', label: 'Toggle Groups', number: '11' },
+  { id: 'section-12', label: 'Rich Widgets', number: '12' },
+  { id: 'section-13', label: 'Cards', number: '13' },
+  { id: 'section-14', label: 'Collections', number: '14' },
+  { id: 'section-15', label: 'Bundles', number: '15' },
+  { id: 'section-16', label: 'Card States', number: '16' },
+  { id: 'section-17', label: 'Modals', number: '17' },
+  { id: 'section-18', label: 'Loading', number: '18' },
+  { id: 'section-19', label: 'Navigation', number: '19' },
+  { id: 'section-20', label: 'Data Display', number: '20' },
+  { id: 'section-21', label: 'Notifications', number: '21' },
+  { id: 'section-22', label: 'Media', number: '22' },
+  { id: 'section-23', label: 'Layout & Headers', number: '23' },
+  { id: 'section-24', label: 'Dashboard', number: '24' },
 ];
 
 const ALL_SECTIONS = [...DESIGN_SYSTEM, ...COMPONENT_SYSTEM];
@@ -146,12 +147,13 @@ export const StyleGuideNav: React.FC = () => {
           
           {/* FAB - Clickable area */}
           <div className="absolute bottom-6 right-6 pointer-events-auto">
-             <RippleButton 
+             <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className={`w-14 h-14 rounded-[1.5rem] bg-gray-900 text-white shadow-2xl flex items-center justify-center text-xl border border-white/20 transition-all duration-300 ${mobileMenuOpen ? 'rotate-90 bg-[var(--primary)] shadow-pink-500/30' : ''}`}
+                className={`w-14 h-14 rounded-[var(--radius-md)] bg-gray-900 text-white shadow-2xl flex items-center justify-center text-xl border border-white/20 transition-all duration-300 cursor-pointer ${mobileMenuOpen ? 'rotate-90 bg-[var(--primary)] shadow-pink-500/30' : ''}`}
+                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
              >
                 <i className={`fas ${mobileMenuOpen ? 'fa-times' : 'fa-bars'}`}></i>
-             </RippleButton>
+             </button>
           </div>
 
           {/* DRAWER CONTENT */}

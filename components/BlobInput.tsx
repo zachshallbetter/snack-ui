@@ -3,7 +3,7 @@ import { useVerticalMorph, MorphState } from '../hooks/useVerticalMorph';
 import { InputSideBar } from './InputSideBar';
 import { Label } from './Typography';
 import { TextureOverlay } from './TextureOverlay';
-import { RippleButton } from './RippleButton';
+
 
 interface BlobInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>, 'size'> {
   icon?: string;
@@ -239,7 +239,7 @@ export const BlobInput: React.FC<BlobInputProps> = ({
   // Outer Shell Padding
   const padX = isSmall ? "px-3" : "px-4";
   const padY = isSmall ? "py-1.5" : "py-3";
-  const radiusClass = isFocused ? (isSmall ? "rounded-[1rem]" : "rounded-[1.5rem]") : (isSmall ? "rounded-[0.8rem]" : "rounded-[1.2rem]");
+  const radiusClass = isFocused ? (isSmall ? "rounded-[var(--radius-sm)]" : "rounded-[var(--radius-md)]") : (isSmall ? "rounded-[0.8rem]" : "rounded-[1.2rem]");
   const textSizeClass = isSmall ? 'text-xs' : 'text-base';
 
   const activeRightIcon = isPassword 
@@ -400,10 +400,10 @@ export const BlobInput: React.FC<BlobInputProps> = ({
                         <TextureOverlay type="grain" opacity={0.03} />
                         <div className="relative z-10 flex flex-col gap-0.5 max-h-[300px] overflow-y-auto no-scrollbar">
                             {selectOptions.map((opt) => (
-                                <RippleButton
+                                <button
                                     key={opt.value}
                                     onClick={(e) => { e.stopPropagation(); handleSelect(opt.value); }}
-                                    noBlobClass
+                                   
                                     className={`w-full px-3 py-2 text-left text-[10px] font-bold transition-all uppercase tracking-wider flex items-center justify-between rounded-lg
                                         ${String(opt.value) === String(currentSelectValue) 
                                             ? 'bg-[var(--primary)] text-white shadow-md' 
@@ -414,7 +414,7 @@ export const BlobInput: React.FC<BlobInputProps> = ({
                                 >
                                     <span>{opt.label}</span>
                                     {String(opt.value) === String(currentSelectValue) && <i className="fas fa-check"></i>}
-                                </RippleButton>
+                                </button>
                             ))}
                         </div>
                      </div>

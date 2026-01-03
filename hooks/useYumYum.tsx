@@ -92,6 +92,30 @@ const varyColor = (hex: string) => {
 
 // --- Hook ---
 
+/**
+ * useYumYum hook - Complex hook for managing cookie/sticker "eating" animation.
+ * Handles bite generation, grid-based collision detection, particle effects, and auto-eating.
+ * Uses sophisticated pathfinding and structural analysis for realistic bite patterns.
+ * 
+ * @param config - Configuration object (YumConfig from types)
+ * @param pathData - SVG path data string for the shape to be "eaten"
+ * @param viewBoxStr - SVG viewBox string (e.g., "0 0 480 480")
+ * @param crumbColors - Array of color strings for crumb particles
+ * @param onAddCrumbs - Callback function when crumbs are spawned
+ * 
+ * @returns Object containing bites array, triggerBite function, and state flags
+ * 
+ * @example
+ * ```tsx
+ * const { bites, triggerBite, isFinished, scale } = useYumYum(
+ *   config,
+ *   pathData,
+ *   viewBoxStr,
+ *   ['#FF4785', '#00E5FF'],
+ *   (crumbs) => setCrumbs(prev => [...prev, ...crumbs])
+ * );
+ * ```
+ */
 export const useYumYum = (
     config: YumConfig, 
     pathData: string, 

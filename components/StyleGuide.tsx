@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FloatingControls } from './FloatingControls';
 import { FilterMode, Product, Order } from '../types';
-import { RippleButton } from './RippleButton';
+
 import { ActionButton } from './ActionButton';
 import { LabelBadge } from './LabelBadge';
 import { ProductCard } from './ProductCard';
@@ -12,7 +12,7 @@ import { Block } from './Block';
 import { Badge } from './Badge';
 import { BlobInput } from './BlobInput';
 import { BlobCheckbox } from './BlobCheckbox';
-import { BlobSegmentedControl } from './BlobSegmentedControl';
+import { ToggleGroup } from './ToggleGroup';
 import { Toast } from './Toast';
 import { SectionHeader } from './SectionHeader';
 import { ColorSwatch } from './ColorSwatch';
@@ -96,7 +96,7 @@ const DemoFlipCard: React.FC = () => {
 const LoadingButtonDemo = () => {
     const [loading, setLoading] = useState(false);
     return (
-        <RippleButton 
+        <button 
             onClick={() => {
                 setLoading(true);
                 setTimeout(() => setLoading(false), 2000);
@@ -107,20 +107,20 @@ const LoadingButtonDemo = () => {
         >
             {loading ? <i className="fas fa-circle-notch fa-spin"></i> : <span>Simulate Load</span>}
             {!loading && <i className="fas fa-bolt text-yellow-400"></i>}
-        </RippleButton>
+        </button>
     )
 }
 
 const ToggleButtonDemo = () => {
     const [active, setActive] = useState(false);
     return (
-        <RippleButton 
+        <button 
             onClick={() => setActive(!active)}
             className={`w-14 h-14 rounded-2xl flex items-center justify-center text-xl transition-all duration-300 border-2
                 ${active ? 'bg-emerald-500 border-emerald-500 text-white shadow-lg shadow-emerald-200 scale-95' : 'bg-white border-gray-200 text-gray-300 hover:border-gray-300 hover:text-gray-400'}`}
         >
             <i className={`fas ${active ? 'fa-check' : 'fa-power-off'}`}></i>
-        </RippleButton>
+        </button>
     )
 }
 
@@ -208,11 +208,11 @@ export const StyleGuide: React.FC = () => {
                     <h3 className="text-sm font-bold text-gray-900 mb-6 flex items-center gap-2">
                         <i className="fas fa-vector-square text-[var(--primary)]"></i> Shape & Border Logic
                     </h3>
-                    <div className="bg-white rounded-[2.5rem] border border-gray-100 h-48 flex items-center justify-center mb-6 relative shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)]">
+                    <div className="bg-white rounded-[var(--radius-xl)] border border-gray-100 h-48 flex items-center justify-center mb-6 relative shadow-[var(--shadow-1)]">
                         <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gray-900 text-white text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">The "Sticker Cut"</div>
                         <div className="text-center">
                             <div className="text-3xl mb-2 font-black text-gray-900">40px</div>
-                            <div className="text-xs text-gray-400 font-mono">rounded-[2.5rem]</div>
+                            <div className="text-xs text-gray-400 font-mono">rounded-[var(--radius-xl)]</div>
                         </div>
                         {/* Visual indicators */}
                         <div className="absolute top-0 left-0 w-16 h-16 border-t border-l border-pink-400 rounded-tl-[2.5rem] m-[-1px]"></div>
@@ -250,9 +250,9 @@ export const StyleGuide: React.FC = () => {
         <section>
             <SectionHeader number="04" title="Depth System (Shadow & Lift)" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div><div className="bg-white rounded-[2.5rem] h-40 border border-gray-100 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)] mb-4 flex items-center justify-center text-gray-300">Level 1</div><UsageRule title="Level 1: Grounded" rule="Base state for all containers." /></div>
-                <div><div className="bg-white rounded-[2.5rem] h-40 border border-gray-100 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] mb-4 flex items-center justify-center text-[var(--primary)] transform -translate-y-1">Level 2</div><UsageRule title="Level 2: Interactive" rule="Hover states." /></div>
-                <div><div className="bg-white rounded-[2.5rem] h-40 border border-gray-100 shadow-[0_35px_60px_-15px_rgba(0,0,0,0.2)] mb-4 flex items-center justify-center text-gray-900 transform -translate-y-2">Level 3</div><UsageRule title="Level 3: Elevated" rule="Modals & Toasts." /></div>
+                <div><div className="bg-white rounded-[var(--radius-xl)] h-40 border border-gray-100 shadow-[var(--shadow-1)] mb-4 flex items-center justify-center text-gray-300">Level 1</div><UsageRule title="Level 1: Grounded" rule="Base state for all containers." /></div>
+                <div><div className="bg-white rounded-[var(--radius-xl)] h-40 border border-gray-100 shadow-[var(--shadow-2)] mb-4 flex items-center justify-center text-[var(--primary)] transform -translate-y-1">Level 2</div><UsageRule title="Level 2: Interactive" rule="Hover states." /></div>
+                <div><div className="bg-white rounded-[var(--radius-xl)] h-40 border border-gray-100 shadow-[var(--shadow-3)] mb-4 flex items-center justify-center text-gray-900 transform -translate-y-2">Level 3</div><UsageRule title="Level 3: Elevated" rule="Modals & Toasts." /></div>
             </div>
         </section>
 
@@ -270,7 +270,7 @@ export const StyleGuide: React.FC = () => {
             </div>
             <div>
                 <h4 className="font-bold text-gray-900 text-[10px] uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">Action Buttons</h4>
-                <div className="flex gap-4"><RippleButton className="w-12 h-12 rounded-xl bg-white border border-gray-100 shadow-sm flex items-center justify-center text-xl hover:shadow-md">🍩</RippleButton><RippleButton className="w-12 h-12 rounded-xl bg-[var(--primary)] text-white shadow-lg flex items-center justify-center text-xl">✨</RippleButton></div>
+                <div className="flex gap-4"><button className="w-12 h-12 rounded-xl bg-white border border-gray-100 shadow-sm flex items-center justify-center text-xl hover:shadow-md">🍩</button><button className="w-12 h-12 rounded-xl bg-[var(--primary)] text-white shadow-lg flex items-center justify-center text-xl">✨</button></div>
             </div>
           </div>
         </section>
@@ -282,9 +282,9 @@ export const StyleGuide: React.FC = () => {
              <div className="space-y-4">
                  <h4 className="font-bold text-gray-900 text-[10px] uppercase tracking-wider mb-4">Button Hierarchy</h4>
                  <div className="flex flex-wrap gap-4">
-                     <RippleButton className="px-6 py-2 bg-[var(--primary)] text-white rounded-xl font-bold">Primary</RippleButton>
-                     <RippleButton className="px-6 py-2 bg-gray-900 text-white rounded-xl font-bold">Secondary</RippleButton>
-                     <RippleButton className="px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-xl font-bold">Outline</RippleButton>
+                     <button className="px-6 py-2 bg-[var(--primary)] text-white rounded-xl font-bold">Primary</button>
+                     <button className="px-6 py-2 bg-gray-900 text-white rounded-xl font-bold">Secondary</button>
+                     <button className="px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-xl font-bold">Outline</button>
                  </div>
              </div>
              <div>
@@ -378,7 +378,7 @@ export const StyleGuide: React.FC = () => {
 
                     {/* Segmented Control */}
                     <div>
-                         <BlobSegmentedControl
+                         <ToggleGroup
                             label="Cut Type"
                             options={[
                                 { label: 'Die-Cut', value: 'die' },
@@ -401,10 +401,10 @@ export const StyleGuide: React.FC = () => {
                         <label className="text-[9px] font-black uppercase tracking-wider text-gray-400 block mb-3">Engine Selection</label>
                         <div className="grid grid-cols-2 gap-3">
                             {[{ id: '3d', label: '3D GLOSSY', icon: '✨' }, { id: 'flat', label: 'FLAT ART', icon: '🎨' }].map((item) => (
-                            <RippleButton key={item.id} className={`flex flex-col items-center justify-center p-3 rounded-xl border transition-all duration-300 ${item.id === '3d' ? `border-gray-100 shadow-sm bg-white` : 'border-transparent bg-gray-50 text-gray-400 hover:bg-gray-100'}`}>
+                            <button key={item.id} className={`flex flex-col items-center justify-center p-3 rounded-xl border transition-all duration-300 ${item.id === '3d' ? `border-gray-100 shadow-sm bg-white` : 'border-transparent bg-gray-50 text-gray-400 hover:bg-gray-100'}`}>
                                 <span className="text-xl mb-1">{item.icon}</span>
                                 <span className="text-[9px] font-black uppercase tracking-wider">{item.label}</span>
-                            </RippleButton>
+                            </button>
                             ))}
                         </div>
                     </Block>
@@ -414,9 +414,9 @@ export const StyleGuide: React.FC = () => {
                         <label className="text-[9px] font-black uppercase tracking-wider text-gray-400 block mb-3">Chef's Specials</label>
                         <div className="flex gap-3 overflow-x-auto pb-2 -mx-2 px-2 no-scrollbar">
                             {['🍩', '🍕', '🍪', '🥑'].map((emoji, i) => (
-                                <RippleButton key={i} className="w-14 h-14 rounded-[1rem] bg-white border border-gray-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-lg hover:scale-105 flex items-center justify-center text-2xl cursor-pointer shrink-0 transition-all group">
+                                <button key={i} className="w-14 h-14 rounded-[var(--radius-sm)] bg-white border border-gray-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-lg hover:scale-105 flex items-center justify-center text-2xl cursor-pointer shrink-0 transition-all group">
                                     <span className="group-hover:scale-110 transition-transform duration-300">{emoji}</span>
-                                </RippleButton>
+                                </button>
                             ))}
                         </div>
                     </Block>
@@ -449,9 +449,9 @@ export const StyleGuide: React.FC = () => {
             <SectionHeader number="10" title="Logo & Branding" />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
                 <Block className="items-center justify-center !shadow-none" padding="p-12">
-                    <RippleButton className="w-24 h-24 bg-[var(--primary)] rounded-[1.5rem] flex items-center justify-center text-white text-5xl shadow-2xl rotate-3 hover:rotate-0 transition-transform">
+                    <button className="w-24 h-24 bg-[var(--primary)] rounded-[var(--radius-md)] flex items-center justify-center text-white text-5xl shadow-2xl rotate-3 hover:rotate-0 transition-transform">
                         <i className="fas fa-cookie-bite"></i>
-                    </RippleButton>
+                    </button>
                 </Block>
                 <Block className="justify-center" padding="p-12">
                     <h1 className="font-black text-3xl tracking-tight leading-none text-gray-900">Sticker Snack</h1>
@@ -463,7 +463,7 @@ export const StyleGuide: React.FC = () => {
         <section>
           <SectionHeader number="11" title="Loading & Feedback" />
           <div className="space-y-12">
-             <div className="relative w-full h-[400px] border-[3px] border-dashed border-pink-200 rounded-[3rem] flex items-center justify-center bg-gradient-to-b from-white to-pink-50/20 shadow-inner">
+             <div className="relative w-full h-[400px] border-[3px] border-dashed border-pink-200 rounded-[var(--radius-2xl)] flex items-center justify-center bg-gradient-to-b from-white to-pink-50/20 shadow-inner">
                 <div className="flex flex-col items-center">
                    <div className="w-24 h-24 bg-white rounded-[2rem] shadow-xl shadow-pink-100 flex items-center justify-center mb-8 animate-[float_4s_ease-in-out_infinite] relative">
                       <div className="absolute inset-0 bg-pink-50 rounded-[2rem] transform rotate-6 scale-90 -z-10"></div>
@@ -479,7 +479,7 @@ export const StyleGuide: React.FC = () => {
         {/* SECTION 12: NAVIGATION */}
         <section>
           <SectionHeader number="12" title="Navigation Controls" />
-          <div className="bg-gray-100 rounded-[3rem] p-12 relative overflow-hidden flex flex-col items-center justify-center min-h-[300px]">
+          <div className="bg-gray-100 rounded-[var(--radius-2xl)] p-12 relative overflow-hidden flex flex-col items-center justify-center min-h-[300px]">
              <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-pink-200/40 via-purple-200/20 to-transparent rounded-full blur-3xl pointer-events-none" />
              <div className="relative z-10 w-full"><FloatingControlsLiveDemo /></div>
           </div>
@@ -497,7 +497,7 @@ export const StyleGuide: React.FC = () => {
         {/* SECTION 14: TOASTS */}
         <section>
           <SectionHeader number="14" title="Notification System" />
-          <div className="bg-gray-50 rounded-[3rem] p-10 border border-gray-100 relative overflow-hidden">
+          <div className="bg-gray-50 rounded-[var(--radius-2xl)] p-10 border border-gray-100 relative overflow-hidden">
               <div className="absolute inset-0 opacity-30 pointer-events-none"><TextureOverlay type="grid" /></div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
                 <Toast type="success" title="Added to Pantry" message="Pizza is now in your cart." />
@@ -509,7 +509,7 @@ export const StyleGuide: React.FC = () => {
         {/* SECTION 15: MEDIA */}
         <section>
           <SectionHeader number="15" title="Media Wrapper" />
-          <div className="w-full max-w-2xl bg-black rounded-[2.5rem] relative shadow-2xl aspect-video group cursor-pointer border-4 border-white outline outline-1 outline-gray-200 overflow-hidden">
+          <div className="w-full max-w-2xl bg-black rounded-[var(--radius-xl)] relative shadow-2xl aspect-video group cursor-pointer border-4 border-white outline outline-1 outline-gray-200 overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10 flex flex-col justify-end p-10">
                   <LabelBadge variant="primary" className="mb-3">Tutorial</LabelBadge>
                   <h3 className="text-white font-black text-3xl tracking-tight leading-none mb-2">How to Peel Perfectly</h3>

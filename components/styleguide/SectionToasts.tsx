@@ -29,7 +29,7 @@ export const SectionToasts: React.FC = () => {
         <div>
             <SubsectionHeader title="Toast Playground" icon="fa-bell" />
             
-            <div className="bg-gray-100 rounded-[3rem] p-8 border border-gray-200 relative overflow-hidden h-[400px] flex flex-col mb-6">
+            <div className="bg-gray-100 rounded-[var(--radius-2xl)] p-8 border border-gray-200 relative overflow-hidden h-[400px] flex flex-col mb-6">
                 <div className="absolute inset-0 opacity-10 pointer-events-none"><TextureOverlay type="grid" /></div>
                 
                 {/* Simulated Screen Area */}

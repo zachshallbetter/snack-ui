@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleGuideHeader } from './StyleGuideHeader';
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
-import { RippleButton } from '../RippleButton';
+
 import { Skeleton } from '../Skeleton';
 import { ProductCard } from '../ProductCard';
 import { Product } from '../../types';
@@ -55,7 +55,7 @@ export const SectionLoading: React.FC = () => {
         <div>
             <SubsectionHeader title="Latency Lab (Optimistic UI)" icon="fa-bolt" />
             
-            <div className="bg-gray-900 text-white rounded-[2.5rem] p-8 min-h-[400px] border border-gray-800 shadow-2xl relative overflow-hidden flex flex-col items-center">
+            <div className="bg-gray-900 text-white rounded-[var(--radius-xl)] p-8 min-h-[400px] border border-gray-800 shadow-2xl relative overflow-hidden flex flex-col items-center">
                  
                  {/* Lab Controls */}
                  <div className="absolute top-6 left-6 right-6 flex justify-between items-center z-20">
@@ -81,7 +81,7 @@ export const SectionLoading: React.FC = () => {
                              <div className="absolute bottom-0 left-0 -translate-x-1/2 translate-y-1/2 text-blue-400 text-xl">🎉</div>
                          </div>
 
-                         <RippleButton 
+                         <button 
                             onClick={handleLike}
                             className={`w-24 h-24 rounded-[2rem] flex items-center justify-center text-5xl shadow-2xl transition-all duration-300
                                 ${likeState === 'liked' 
@@ -94,7 +94,7 @@ export const SectionLoading: React.FC = () => {
                             ) : (
                                 <i className="fas fa-heart"></i>
                             )}
-                         </RippleButton>
+                         </button>
                      </div>
                      
                      <div className="mt-8 text-center space-y-2">
@@ -118,13 +118,13 @@ export const SectionLoading: React.FC = () => {
         <div>
             <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-2">
                 <SubsectionHeader title="Content Mapping (Skeletons)" icon="fa-shapes" className="mb-0 border-none pb-0" />
-                <RippleButton 
+                <button 
                     onClick={handleReload} 
                     disabled={loading}
                     className="px-4 py-2 bg-white border border-gray-200 text-gray-600 rounded-full text-[10px] font-bold uppercase tracking-wider hover:bg-gray-50 active:scale-95 disabled:opacity-50"
                 >
                     {loading ? 'Simulating...' : 'Reload Content'}
-                </RippleButton>
+                </button>
             </div>
 
             <div className="grid grid-cols-2 gap-6">
@@ -137,10 +137,10 @@ export const SectionLoading: React.FC = () => {
                 {/* 2. Skeleton Card */}
                 <div className={`transition-opacity duration-500 ${loading ? 'opacity-100' : 'opacity-40'}`}>
                     <div className="text-[9px] font-bold uppercase tracking-widest text-[var(--primary)] mb-2 text-center">Loading State</div>
-                    <div className="w-full bg-white rounded-[2.5rem] p-[4px] shadow-sm flex flex-col h-full aspect-[4/5]">
+                    <div className="w-full bg-white rounded-[var(--radius-xl)] p-[4px] shadow-sm flex flex-col h-full aspect-[4/5]">
                          <div className="w-full h-full rounded-[2.25rem] overflow-hidden bg-white border border-gray-50 relative p-4 flex flex-col">
                              {/* Image Area Skeleton */}
-                             <Skeleton className="w-full aspect-[1/1] rounded-[1.5rem] mb-4" />
+                             <Skeleton className="w-full aspect-[1/1] rounded-[var(--radius-md)] mb-4" />
                              
                              {/* Content Skeleton */}
                              <div className="px-2 space-y-3 mt-auto">

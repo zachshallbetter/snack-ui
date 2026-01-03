@@ -1,8 +1,8 @@
 
 import React, { useState } from 'react';
 import { HeadingS, Label, Mono } from './Typography';
-import { RippleButton } from './RippleButton';
-import { BlobSegmentedControl } from './BlobSegmentedControl';
+
+import { ToggleGroup } from './ToggleGroup';
 
 export const AtomicAnatomyBlock: React.FC = () => {
   const [activeLayer, setActiveLayer] = useState<'all' | 'padding' | 'radius' | 'type'>('all');
@@ -51,7 +51,7 @@ export const AtomicAnatomyBlock: React.FC = () => {
   ];
 
   return (
-    <div className="w-full h-full bg-gray-900 rounded-[2.5rem] p-8 md:p-12 text-white relative overflow-hidden flex flex-col justify-between min-h-[500px] animate-fadeInUp shadow-2xl">
+    <div className="w-full h-full bg-gray-900 rounded-[var(--radius-xl)] p-8 md:p-12 text-white relative overflow-hidden flex flex-col justify-between min-h-[500px] animate-fadeInUp shadow-2xl">
       
       {/* Background Grid */}
       <div className="absolute inset-0 opacity-10 pointer-events-none bg-[linear-gradient(to_right,#ffffff_1px,transparent_1px),linear-gradient(to_bottom,#ffffff_1px,transparent_1px)] bg-[size:40px_40px]"></div>
@@ -81,13 +81,11 @@ export const AtomicAnatomyBlock: React.FC = () => {
             onMouseLeave={() => setIsPressed(false)}
           >
               {/* The Subject: Sticker Button */}
-              <RippleButton 
-                className="relative z-10 bg-white text-gray-900 px-12 py-6 rounded-[2.5rem] font-black text-4xl shadow-[0_2px_20px_rgba(0,0,0,0.5)] select-none hover:shadow-[0_15px_40px_-10px_rgba(255,255,255,0.3)] transition-shadow duration-300"
-                noBlobClass
-                rippleColor="rgba(0,0,0,0.1)"
+              <button 
+                className="relative z-10 bg-white text-gray-900 px-12 py-6 rounded-[var(--radius-xl)] font-black text-4xl shadow-[0_2px_20px_rgba(0,0,0,0.5)] select-none hover:shadow-[0_15px_40px_-10px_rgba(255,255,255,0.3)] transition-shadow duration-300 cursor-pointer"
               >
                   Sticker
-              </RippleButton>
+              </button>
 
               {/* Anatomy Annotations (SVG Overlay) */}
               <svg className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[300px] pointer-events-none overflow-visible z-20">
@@ -135,7 +133,7 @@ export const AtomicAnatomyBlock: React.FC = () => {
 
       {/* Footer Metrics - Using Goopy Control */}
       <div className="relative z-10">
-          <BlobSegmentedControl 
+          <ToggleGroup 
               variant="dark"
               options={controlOptions}
               value={activeLayer}

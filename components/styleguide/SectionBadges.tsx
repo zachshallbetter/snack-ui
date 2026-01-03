@@ -3,7 +3,7 @@ import { StyleGuideHeader } from './StyleGuideHeader';
 import { Badge, BadgeVariant } from '../Badge';
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
 import { TextureOverlay } from '../TextureOverlay';
-import { RippleButton } from '../RippleButton';
+import { ToggleGroup } from '../ToggleGroup';
 import { ColorSwatchButton } from '../ColorSwatchButton';
 
 export const SectionBadges: React.FC = () => {
@@ -56,7 +56,7 @@ export const SectionBadges: React.FC = () => {
         <div>
             <SubsectionHeader title="Badge Anatomy Lab" icon="fa-microscope" />
             
-            <div className={`rounded-[2.5rem] h-[400px] border transition-all duration-500 relative overflow-hidden flex flex-col shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] ${bgConfig[bgContext].class}`}>
+            <div className={`rounded-[var(--radius-xl)] h-[400px] border transition-all duration-500 relative overflow-hidden flex flex-col shadow-[var(--shadow-1)] ${bgConfig[bgContext].class}`}>
                 
                 {/* Texture Layers */}
                 {bgContext === 'grid' && <div className="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,var(--cyan)_1px,transparent_1px),linear-gradient(to_bottom,var(--cyan)_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none"></div>}
@@ -64,17 +64,18 @@ export const SectionBadges: React.FC = () => {
                 
                 {/* Header Controls */}
                 <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-start z-30">
-                    <div className="flex bg-white/80 backdrop-blur-md rounded-full p-1 border border-black/5 shadow-sm">
-                        {(['verified', 'pending', 'rejected'] as const).map(s => (
-                            <button 
-                                key={s}
-                                onClick={() => setLabStatus(s)}
-                                className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${s === labStatus ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
-                            >
-                                {s}
-                            </button>
-                        ))}
-                    </div>
+                    <ToggleGroup
+                        options={[
+                            { value: 'verified', label: 'Verified' },
+                            { value: 'pending', label: 'Pending' },
+                            { value: 'rejected', label: 'Rejected' }
+                        ]}
+                        value={labStatus}
+                        onChange={(val) => setLabStatus(val as 'verified' | 'pending' | 'rejected')}
+                        variant="glass"
+                        size="sm"
+                        className="bg-white/80 backdrop-blur-md rounded-full p-1 border border-black/5 shadow-sm"
+                    />
 
                     <div className="flex gap-2">
                          <button 
@@ -152,7 +153,7 @@ export const SectionBadges: React.FC = () => {
            
            {/* 1. NOTIFICATION COUNTERS */}
            <SubsectionHeader title="Notification Counters" />
-           <div className="bg-white rounded-[2.5rem] p-8 border border-gray-100 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.05)] mb-12 flex justify-around items-center h-32">
+           <div className="bg-white rounded-[var(--radius-xl)] p-8 border border-gray-100 shadow-[var(--shadow-1)] mb-12 flex justify-around items-center h-32">
                 
                 {/* Standalone - Auto Incrementing */}
                 <div className="flex flex-col items-center gap-3 group w-20">

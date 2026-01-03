@@ -4,7 +4,7 @@ import { CardBack } from '../CardBack';
 import { ProductCard } from '../ProductCard';
 import { Product } from '../../types';
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
-import { RippleButton } from '../RippleButton';
+
 
 export const SectionCardStates: React.FC = () => {
   const [flipped, setFlipped] = useState(false);
@@ -21,20 +21,20 @@ export const SectionCardStates: React.FC = () => {
           <div>
               <SubsectionHeader title="Utility Views" icon="fa-sync-alt" />
               
-              <div className="bg-gray-50 rounded-[2.5rem] p-10 min-h-[500px] flex flex-col items-center justify-center relative perspective-1000 border border-gray-100 mb-6">
+              <div className="bg-gray-50 rounded-[var(--radius-xl)] p-10 min-h-[500px] flex flex-col items-center justify-center relative perspective-1000 border border-gray-100 mb-6">
                    
                    {/* Flip Controls */}
                    <div className="absolute top-6 flex gap-2 z-20">
-                       <RippleButton onClick={() => setFlipped(!flipped)} className="bg-white px-4 py-2 rounded-full text-[10px] font-bold uppercase shadow-sm border border-gray-100 text-gray-600 hover:text-[var(--primary)]">
+                       <button onClick={() => setFlipped(!flipped)} className="bg-white px-4 py-2 rounded-full text-[10px] font-bold uppercase shadow-sm border border-gray-100 text-gray-600 hover:text-[var(--primary)]">
                            {flipped ? 'Flip Front' : 'Flip Back'}
-                       </RippleButton>
+                       </button>
                        <div className="w-px h-8 bg-gray-200 mx-2"></div>
-                       <RippleButton onClick={() => { setBackVariant('details'); if(!flipped) setFlipped(true); }} className={`px-3 py-2 rounded-full text-[10px] font-bold uppercase transition-colors ${backVariant === 'details' && flipped ? 'bg-gray-900 text-white' : 'text-gray-400 hover:bg-white'}`}>
+                       <button onClick={() => { setBackVariant('details'); if(!flipped) setFlipped(true); }} className={`px-3 py-2 rounded-full text-[10px] font-bold uppercase transition-colors ${backVariant === 'details' && flipped ? 'bg-gray-900 text-white' : 'text-gray-400 hover:bg-white'}`}>
                            Details
-                       </RippleButton>
-                       <RippleButton onClick={() => { setBackVariant('delete'); if(!flipped) setFlipped(true); }} className={`px-3 py-2 rounded-full text-[10px] font-bold uppercase transition-colors ${backVariant === 'delete' && flipped ? 'bg-red-500 text-white' : 'text-gray-400 hover:bg-white'}`}>
+                       </button>
+                       <button onClick={() => { setBackVariant('delete'); if(!flipped) setFlipped(true); }} className={`px-3 py-2 rounded-full text-[10px] font-bold uppercase transition-colors ${backVariant === 'delete' && flipped ? 'bg-red-500 text-white' : 'text-gray-400 hover:bg-white'}`}>
                            Delete
-                       </RippleButton>
+                       </button>
                    </div>
 
                    {/* 3D Flip Container */}

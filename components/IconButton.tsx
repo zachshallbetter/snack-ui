@@ -1,18 +1,34 @@
 import React from 'react';
-import { RippleButton, RippleButtonProps } from './RippleButton';
 
-export interface IconButtonProps extends Omit<RippleButtonProps, 'children'> {
+export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   icon: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   variant?: 'default' | 'primary' | 'success' | 'info' | 'error' | 'ghost';
   ariaLabel?: string;
 }
 
+/**
+ * IconButton component - Icon-only button with size and variant options.
+ * Uses design tokens for border radius and transitions.
+ * 
+ * @example
+ * ```tsx
+ * // Default icon button
+ * <IconButton icon="fa-heart" ariaLabel="Like" />
+ * 
+ * // Primary variant
+ * <IconButton icon="fa-plus" variant="primary" size="lg" />
+ * 
+ * // Ghost variant
+ * <IconButton icon="fa-close" variant="ghost" />
+ * ```
+ */
+
 const sizeClasses = {
-  sm: 'w-8 h-8 rounded-lg text-sm',
-  md: 'w-10 h-10 rounded-xl text-base',
-  lg: 'w-12 h-12 rounded-xl text-lg',
-  xl: 'w-16 h-16 rounded-2xl text-xl',
+  sm: 'w-8 h-8 rounded-[var(--radius-sm)] text-sm',
+  md: 'w-10 h-10 rounded-[var(--radius-md)] text-base',
+  lg: 'w-12 h-12 rounded-[var(--radius-md)] text-lg',
+  xl: 'w-16 h-16 rounded-[var(--radius-lg)] text-xl',
 };
 
 const variantClasses = {
@@ -25,13 +41,15 @@ const variantClasses = {
 };
 
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-  ({ icon, size = 'md', variant = 'default', className = '', ariaLabel, ...props }, ref) => {
+  ({ icon, size = 'md', variant = 'default', className = '', ariaLabel, type = 'button', ...props }, ref) => {
     return (
-      <RippleButton
+      <button
         ref={ref}
+        type={type}
         data-component="icon-button"
         className={`
-          flex items-center justify-center transition-all
+          flex items-center justify-center transition-colors duration-[var(--duration-base)] ease-[var(--ease-out)]
+          cursor-pointer select-none
           ${sizeClasses[size]}
           ${variantClasses[variant]}
           ${className}
@@ -40,7 +58,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         {...props}
       >
         <i className={`fas ${icon}`}></i>
-      </RippleButton>
+      </button>
     );
   }
 );

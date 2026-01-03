@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, memo, useMemo, useCallback } from 'react';
 import { Order } from '../types';
-import { TextureOverlay } from './TextureOverlay';
+import { Card } from './ui/Card';
 import { Badge, BadgeVariant } from './Badge';
 import { HeadingM, Label } from './Typography';
-import { RippleButton } from './RippleButton';
 
 interface OrderCardProps {
   order: Order;
@@ -11,58 +10,66 @@ interface OrderCardProps {
   onClick?: () => void;
 }
 
-export const OrderCard: React.FC<OrderCardProps> = ({ order, className = '', onClick }) => {
+export const OrderCard = memo<OrderCardProps>(({ order, className = '', onClick }) => {
   const [expanded, setExpanded] = useState(false);
 
-  const getStatusVariant = (status: string): BadgeVariant => {
+  const getStatusVariant = useCallback((status: string): BadgeVariant => {
     switch (status) {
       case 'delivered': return 'success';
       case 'shipped': return 'info';
       case 'processing': return 'warning';
       default: return 'neutral';
     }
-  };
+  }, []);
 
-  // Determine Background Color
-  let bgColor = 'bg-white';
-  if (order.status === 'delivered') bgColor = 'bg-[var(--lime)]';
-  if (order.status === 'shipped') bgColor = 'bg-[var(--cyan)]';
+  // Determine Background Color - Memoized
+  const bgColor = useMemo(() => {
+    if (order.status === 'delivered') return 'bg-[var(--lime)]';
+    if (order.status === 'shipped') return 'bg-[var(--cyan)]';
+    return 'bg-white';
+  }, [order.status]);
 
-  const getStatusIcon = (status: string) => {
+  const getStatusIcon = useCallback((status: string) => {
     switch (status) {
       case 'delivered': return 'fa-check';
       case 'shipped': return 'fa-truck';
       case 'processing': return 'fa-clock';
       default: return 'fa-question';
     }
-  };
+  }, []);
 
-  const toggleExpand = (e: React.MouseEvent) => {
-      e.stopPropagation();
-      setExpanded(!expanded);
+  const toggleExpand = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    setExpanded(prev => !prev);
+    if (onClick) onClick();
+  }, [onClick]);
+
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setExpanded(prev => !prev);
       if (onClick) onClick();
-  };
+    }
+  }, [onClick]);
 
   return (
-    <div 
-      data-component="order-card"
+    <Card
+      variant="interactive"
+      texture="dots"
+      textureOpacity={0.1}
+      shadow="1"
+      background={bgColor}
+      border="border border-gray-100"
       onClick={toggleExpand}
-      className={`
-        ${bgColor}
-        rounded-[var(--radius-xl)]
-        border-subtle
-        shadow-[var(--shadow-1)]
-        hover:shadow-[var(--shadow-2)]
-        transition-all duration-[var(--duration-slower)] ease-[var(--ease-spring)]
-        relative group overflow-hidden 
-        cursor-pointer
-        ${className}
-      `}
+      onKeyDown={handleKeyDown}
+      className={`group ${className}`}
+      role="button"
+      tabIndex={0}
+      aria-expanded={expanded}
+      aria-controls={`order-${order.id}-content`}
     >
-      <TextureOverlay type="dots" opacity={0.1} />
-      
       {/* Header (H3 Layout) */}
-      <div className="flex items-start justify-between p-8 relative z-20">
+      <div id={`order-${order.id}-header`} className="flex items-start justify-between p-8 relative">
         <div className="flex items-center gap-5">
             <div className={`
                 w-14 h-14 rounded-[var(--radius-md)] flex items-center justify-center text-xl transition-all duration-[var(--duration-slower)] ease-[var(--ease-out)] border border-transparent 
@@ -86,48 +93,52 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, className = '', onC
 
       {/* Expandable Content (The Spring Accordion) */}
       <div 
+        id={`order-${order.id}-content`}
         className={`
-            relative z-10 border-t border-black/5 overflow-hidden transition-all duration-[var(--duration-slower)] ease-[var(--ease-bounce)]
+            relative border-t border-black/5 overflow-hidden transition-all duration-[var(--duration-slower)] ease-[var(--ease-bounce)]
             ${expanded ? 'max-h-[300px] opacity-100' : 'max-h-0 opacity-0'}
         `}
+        role="region"
+        aria-expanded={expanded}
+        aria-labelledby={`order-${order.id}-header`}
       >
           <div className="p-8 pt-6 space-y-4">
-              <div className="flex justify-between items-center text-sm font-medium text-gray-600">
-                  <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-white/50 rounded-lg border border-black/5 flex items-center justify-center shadow-sm">🍕</div>
-                      <span>Pizza Slice Sticker</span>
+              {/* Render order items - using order.items count as placeholder since Order type doesn't include item details */}
+              {order.items > 0 && (
+                  <div className="flex justify-between items-center text-sm font-medium text-gray-600">
+                      <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-white/50 rounded-lg border border-black/5 flex items-center justify-center shadow-sm">📦</div>
+                          <span>Order Items</span>
+                      </div>
+                      <span>x{order.items}</span>
                   </div>
-                  <span>x1</span>
-              </div>
-              <div className="flex justify-between items-center text-sm font-medium text-gray-600">
-                  <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-white/50 rounded-lg border border-black/5 flex items-center justify-center shadow-sm">🍪</div>
-                      <span>Cool Cookie</span>
-                  </div>
-                  <span>x{order.items - 1}</span>
-              </div>
+              )}
               
               <div className="h-px bg-black/5 w-full my-4"></div>
               
               <div className="flex justify-between items-center">
-                  <RippleButton className="text-xs font-bold text-gray-500 hover:text-gray-900 bg-transparent px-0">
+                  <button className="text-xs font-bold text-gray-500 hover:text-gray-900 bg-transparent px-0 cursor-pointer transition-colors">
                       View Invoice
-                  </RippleButton>
-                  <RippleButton className="bg-white border border-gray-200 text-gray-900 px-4 py-2 rounded-xl text-xs font-bold shadow-sm hover:shadow-md">
-                      Track Order
-                  </RippleButton>
+                  </button>
+                  {order.tracking && (
+                      <button className="bg-white border border-gray-200 text-gray-900 px-4 py-2 rounded-xl text-xs font-bold shadow-sm hover:shadow-md cursor-pointer transition-all">
+                          Track Order
+                      </button>
+                  )}
               </div>
           </div>
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between p-8 pt-0 relative z-20">
+      <div className="flex items-center justify-between p-8 pt-0 relative">
         <span className="text-xs font-bold text-gray-500 flex items-center gap-2">
             <span className={`w-2 h-2 rounded-full bg-gray-300 transition-colors duration-[var(--duration-slow)] ease-[var(--ease-out)] ${expanded ? 'bg-black scale-150' : 'group-hover:bg-black'}`}></span>
             {order.items} items
         </span>
         <span className="font-black text-2xl text-gray-900">${order.total.toFixed(2)}</span>
       </div>
-    </div>
+    </Card>
   );
-};
+});
+
+OrderCard.displayName = 'OrderCard';

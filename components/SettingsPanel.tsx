@@ -5,7 +5,8 @@ import { BlobCheckbox } from './BlobCheckbox';
 import { BlobInput } from './BlobInput';
 import { BlobNumber } from './BlobNumber';
 import { BlobSlider } from './BlobSlider';
-import { RippleButton } from './RippleButton';
+import { Select } from './ui/Select';
+
 
 export const SettingsPanel: React.FC = () => {
   // State for all inputs
@@ -38,17 +39,18 @@ export const SettingsPanel: React.FC = () => {
                     Material Finish
                 </div>
                 <div className="w-40">
-                    <BlobInput 
-                        as="select" 
-                        size="sm"
+                    <Select
+                        options={[
+                            { value: 'Holographic', label: 'Holographic' },
+                            { value: 'Glossy', label: 'Glossy' },
+                            { value: 'Matte', label: 'Matte Vinyl' }
+                        ]}
                         value={material}
-                        onChange={(e) => setMaterial(e.target.value)}
+                        onChange={setMaterial}
+                        size="sm"
+                        placeholder="Select material..."
                         className="text-right"
-                    >
-                        <option value="Holographic">Holographic</option>
-                        <option value="Glossy">Glossy</option>
-                        <option value="Matte">Matte Vinyl</option>
-                    </BlobInput>
+                    />
                 </div>
             </div>
 
@@ -75,15 +77,16 @@ export const SettingsPanel: React.FC = () => {
                     Cut Mode
                 </div>
                 <div className="w-40">
-                    <BlobInput 
-                        as="select" 
-                        size="sm"
+                    <Select
+                        options={[
+                            { value: 'Die-Cut', label: 'Die-Cut' },
+                            { value: 'Kiss-Cut', label: 'Kiss-Cut' }
+                        ]}
                         value={cutMode}
-                        onChange={(e) => setCutMode(e.target.value)}
-                    >
-                        <option value="Die-Cut">Die-Cut</option>
-                        <option value="Kiss-Cut">Kiss-Cut</option>
-                    </BlobInput>
+                        onChange={setCutMode}
+                        size="sm"
+                        placeholder="Select cut..."
+                    />
                 </div>
             </div>
 
@@ -94,15 +97,16 @@ export const SettingsPanel: React.FC = () => {
                     Proofing
                 </div>
                 <div className="w-40">
-                    <BlobInput 
-                        as="select" 
-                        size="sm"
+                    <Select
+                        options={[
+                            { value: 'Digital', label: 'Digital' },
+                            { value: 'Physical', label: 'Physical' }
+                        ]}
                         value={proofing}
-                        onChange={(e) => setProofing(e.target.value)}
-                    >
-                        <option value="Digital">Digital</option>
-                        <option value="Physical">Physical</option>
-                    </BlobInput>
+                        onChange={setProofing}
+                        size="sm"
+                        placeholder="Select proofing..."
+                    />
                 </div>
             </div>
 
@@ -137,16 +141,17 @@ export const SettingsPanel: React.FC = () => {
                     Curated Theme
                 </div>
                 <div className="w-40">
-                    <BlobInput 
-                        as="select" 
-                        size="sm"
+                    <Select
+                        options={[
+                            { value: 'Cyberpunk', label: 'Cyberpunk' },
+                            { value: 'Vaporwave', label: 'Vaporwave' },
+                            { value: 'Cottagecore', label: 'Cottagecore' }
+                        ]}
                         value={theme}
-                        onChange={(e) => setTheme(e.target.value)}
-                    >
-                        <option value="Cyberpunk">Cyberpunk</option>
-                        <option value="Vaporwave">Vaporwave</option>
-                        <option value="Cottagecore">Cottagecore</option>
-                    </BlobInput>
+                        onChange={setTheme}
+                        size="sm"
+                        placeholder="Select theme..."
+                    />
                 </div>
             </div>
         </div>
@@ -155,9 +160,9 @@ export const SettingsPanel: React.FC = () => {
             <button className="flex items-center gap-2 text-gray-400 hover:text-gray-600 text-xs font-bold uppercase tracking-wider transition-colors">
                 <i className="fas fa-undo"></i> Reset
             </button>
-            <RippleButton className="bg-gray-900 text-white shadow-lg hover:shadow-xl px-6 py-3 rounded-full text-sm font-bold transition-all hover:scale-105 active:scale-95">
+            <button className="bg-gray-900 text-white shadow-lg hover:shadow-xl px-6 py-3 rounded-full text-sm font-bold transition-all hover:scale-105 active:scale-95">
                 Save Config
-            </RippleButton>
+            </button>
         </div>
     </Block>
   );

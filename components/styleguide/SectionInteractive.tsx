@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { StyleGuideHeader } from './StyleGuideHeader';
-import { RippleButton } from '../RippleButton';
+
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
 import { TextureOverlay } from '../TextureOverlay';
 import { ToggleButton } from '../ToggleButton';
@@ -55,7 +55,7 @@ const MorphButtonDemo = () => {
 const LoadingButtonDemo = () => {
     const [loading, setLoading] = useState(false);
     return (
-        <RippleButton 
+        <button 
             onClick={() => {
                 setLoading(true);
                 setTimeout(() => setLoading(false), 2000);
@@ -79,7 +79,7 @@ const LoadingButtonDemo = () => {
                     <span>Simulate Load</span>
                 </>
             )}
-        </RippleButton>
+        </button>
     )
 }
 
@@ -97,16 +97,16 @@ export const SectionInteractive: React.FC = () => {
             <div>
                 <SubsectionHeader title="Button Physics Lab" icon="fa-atom" />
                 
-                <div className="bg-gray-100 rounded-[2.5rem] p-10 min-h-[320px] flex flex-col items-center justify-center relative overflow-hidden border border-gray-200 mb-8">
+                <div className="bg-gray-100 rounded-[var(--radius-xl)] p-10 min-h-[320px] flex flex-col items-center justify-center relative overflow-hidden border border-gray-200 mb-8">
                      <div className="absolute inset-0 opacity-[0.05] bg-[linear-gradient(to_right,#000_1px,transparent_1px),linear-gradient(to_bottom,#000_1px,transparent_1px)] bg-[size:20px_20px]"></div>
 
                      <div className="relative z-10">
-                         <RippleButton 
-                            pressScale={0.85}
+                         <button 
+                           
                             className="px-10 py-5 bg-[var(--primary)] text-white rounded-2xl font-black text-lg tracking-widest shadow-2xl shadow-pink-300 transform transition-all duration-150 hover:scale-105 active:scale-90 active:brightness-110"
                          >
                              PRESS ME
-                         </RippleButton>
+                         </button>
                          
                          {physicsDebug && (
                              <>
@@ -144,7 +144,7 @@ export const SectionInteractive: React.FC = () => {
 
             <div>
                 <SubsectionHeader title="State Simulation" icon="fa-toggle-on" />
-                <div className="bg-gray-50 p-8 rounded-[2.5rem] border border-gray-100 flex flex-col items-center gap-6">
+                <div className="bg-gray-50 p-8 rounded-[var(--radius-xl)] border border-gray-100 flex flex-col items-center gap-6">
                     <LoadingButtonDemo />
                     <div className="text-center max-w-xs">
                         <p className="text-[10px] text-gray-400 leading-relaxed">
@@ -162,7 +162,7 @@ export const SectionInteractive: React.FC = () => {
             <div>
                 <SubsectionHeader title="The Morph Lab" icon="fa-shapes" />
                 
-                <div className="bg-white border border-gray-100 rounded-[2.5rem] p-10 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.1)] flex flex-col items-center justify-center gap-8 min-h-[320px]">
+                <div className="bg-white border border-gray-100 rounded-[var(--radius-xl)] p-10 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.1)] flex flex-col items-center justify-center gap-8 min-h-[320px]">
                     <TextureOverlay type="dots" opacity={0.1} />
                     
                     <div className="relative z-10 w-full flex flex-col items-center">
@@ -180,7 +180,7 @@ export const SectionInteractive: React.FC = () => {
             <div>
                 <SubsectionHeader title="Iconography" icon="fa-icons" />
                 
-                <div className="grid grid-cols-2 gap-6 bg-gray-50 p-8 rounded-[2.5rem] border border-gray-100">
+                <div className="grid grid-cols-2 gap-6 bg-gray-50 p-8 rounded-[var(--radius-xl)] border border-gray-100">
                     {/* Rounded Square Column */}
                     <div className="flex flex-col items-center gap-4">
                         <span className="text-[9px] font-bold uppercase text-gray-400 tracking-widest mb-2">Rounded</span>
@@ -192,15 +192,15 @@ export const SectionInteractive: React.FC = () => {
                     {/* Circle Column */}
                     <div className="flex flex-col items-center gap-4">
                         <span className="text-[9px] font-bold uppercase text-gray-400 tracking-widest mb-2">Circle</span>
-                        <RippleButton className="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center hover:bg-gray-300">
+                        <button className="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center hover:bg-gray-300">
                             <i className="fas fa-times text-[10px]"></i>
-                        </RippleButton>
-                        <RippleButton className="w-12 h-12 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center hover:bg-blue-100 shadow-sm">
+                        </button>
+                        <button className="w-12 h-12 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center hover:bg-blue-100 shadow-sm">
                             <i className="fas fa-comment text-sm"></i>
-                        </RippleButton>
-                        <RippleButton className="w-16 h-16 rounded-full bg-[var(--primary)] text-white flex items-center justify-center shadow-lg hover:shadow-pink-200 hover:-translate-y-1 transition-transform transform-gpu">
+                        </button>
+                        <button className="w-16 h-16 rounded-full bg-[var(--primary)] text-white flex items-center justify-center shadow-lg hover:shadow-pink-200 hover:-translate-y-1 transition-transform transform-gpu">
                             <i className="fas fa-play text-xl ml-1"></i>
-                        </RippleButton>
+                        </button>
                     </div>
                 </div>
             </div>

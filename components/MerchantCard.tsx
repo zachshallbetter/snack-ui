@@ -1,6 +1,6 @@
 import React from 'react';
-import { Block } from './Block';
-import { RippleButton } from './RippleButton';
+import { Surface } from './ui/Surface';
+import { IconButton } from './IconButton';
 import { HeadingXS } from './Typography';
 
 interface MerchantCardProps {
@@ -23,7 +23,12 @@ export const MerchantCard: React.FC<MerchantCardProps> = ({
   className = ''
 }) => {
   return (
-    <Block padding="p-0" className={`group ${className}`} data-component="merchant-card">
+    <Surface
+      variant="default"
+      shadow="1"
+      padding="p-0"
+      className={`group ${className}`}
+    >
         <div className="flex items-center gap-4 p-4">
             <div className="w-12 h-12 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center text-2xl shadow-sm shrink-0 group-hover:scale-105 transition-transform">
                 {image}
@@ -32,9 +37,14 @@ export const MerchantCard: React.FC<MerchantCardProps> = ({
                 <div className="flex items-center justify-between mb-0.5">
                     <HeadingXS className="truncate text-sm">{name}</HeadingXS>
                     {onVisit && (
-                        <RippleButton onClick={onVisit} className="w-6 h-6 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-[var(--primary)] flex items-center justify-center">
-                            <i className="fas fa-arrow-right text-[10px]"></i>
-                        </RippleButton>
+                        <IconButton
+                            icon="fa-arrow-right"
+                            size="sm"
+                            variant="ghost"
+                            onClick={onVisit}
+                            className="w-6 h-6 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-[var(--primary)]"
+                            ariaLabel="Visit merchant"
+                        />
                     )}
                 </div>
                 <div className="flex items-center gap-3 text-[9px] font-bold uppercase tracking-wide text-gray-400">
@@ -52,6 +62,6 @@ export const MerchantCard: React.FC<MerchantCardProps> = ({
                 </div>
             </div>
         </div>
-    </Block>
+    </Surface>
   );
 };

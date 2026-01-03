@@ -3,6 +3,7 @@ import { StyleGuideHeader } from './StyleGuideHeader';
 import { BlobInput } from '../BlobInput';
 import { BlobNumber } from '../BlobNumber';
 import { BlobSlider } from '../BlobSlider';
+import { Select } from '../ui/Select';
 import { SubsectionHeader } from './StyleGuideUtils';
 import { InfoBox } from '../InfoBox';
 
@@ -13,6 +14,12 @@ export const SectionInputs: React.FC = () => {
   
   const [qty, setQty] = useState(50);
   const [sliderVal, setSliderVal] = useState(75);
+  const [selectValue, setSelectValue] = useState<string | number>('Matte Vinyl');
+  const [smallSelectValue, setSmallSelectValue] = useState<string | number>('Option A');
+  const [searchableSelect, setSearchableSelect] = useState<string | number>();
+  const [multiSelect, setMultiSelect] = useState<string | number | (string | number)[]>([]);
+  const [errorSelect, setErrorSelect] = useState<string | number>();
+  const [groupedSelect, setGroupedSelect] = useState<string | number>();
 
   return (
     <section>
@@ -45,19 +52,20 @@ export const SectionInputs: React.FC = () => {
                     className="leading-relaxed" 
                 />
 
-                <BlobInput 
-                    label="Select Dropdown" 
-                    as="select"
-                    defaultValue="Matte Vinyl"
-                >
-                    <option>Matte Vinyl</option>
-                    <option>Holographic</option>
-                    <option>Glitter</option>
-                </BlobInput>
+                <Select
+                    label="Select Dropdown"
+                    options={[
+                        { value: 'Matte Vinyl', label: 'Matte Vinyl' },
+                        { value: 'Holographic', label: 'Holographic' },
+                        { value: 'Glitter', label: 'Glitter' }
+                    ]}
+                    value={selectValue}
+                    onChange={setSelectValue}
+                />
              </div>
              
              <InfoBox variant="default" title="Unified Ecology">
-                 <p className="text-xs text-gray-500 leading-relaxed">All inputs feature the morphing vertical side bar for consistent status indication. This unifies inputs, selects, and textareas into a single visual language.</p>
+                 <p className="text-xs text-gray-500 leading-relaxed">All inputs feature the morphing vertical side bar for consistent status indication. The Select component provides a consistent dropdown experience with search, multi-select, and validation support.</p>
              </InfoBox>
           </div>
 
@@ -131,17 +139,102 @@ export const SectionInputs: React.FC = () => {
                 {/* Small Select */}
                 <div>
                      <label className="text-[9px] font-black uppercase tracking-wider text-gray-400 block mb-2 pl-1">Inline / Small Select</label>
-                     <BlobInput 
-                        as="select" 
+                     <Select
+                        options={[
+                            { value: 'Option A', label: 'Option A' },
+                            { value: 'Option B', label: 'Option B' }
+                        ]}
+                        value={smallSelectValue}
+                        onChange={setSmallSelectValue}
                         size="sm"
-                        defaultValue="Option A"
-                     >
-                        <option>Option A</option>
-                        <option>Option B</option>
-                     </BlobInput>
+                     />
                 </div>
 
-                {/* Disabled */}
+                {/* Searchable Select */}
+                <div>
+                     <label className="text-[9px] font-black uppercase tracking-wider text-gray-400 block mb-2 pl-1">Searchable Select</label>
+                     <Select
+                        options={[
+                            { value: 'apple', label: 'Apple' },
+                            { value: 'banana', label: 'Banana' },
+                            { value: 'cherry', label: 'Cherry' },
+                            { value: 'date', label: 'Date' },
+                            { value: 'elderberry', label: 'Elderberry' }
+                        ]}
+                        value={searchableSelect}
+                        onChange={setSearchableSelect}
+                        searchable
+                        placeholder="Search fruits..."
+                        size="sm"
+                     />
+                </div>
+
+                {/* Multi-Select */}
+                <div>
+                     <label className="text-[9px] font-black uppercase tracking-wider text-gray-400 block mb-2 pl-1">Multi-Select</label>
+                     <Select
+                        options={[
+                            { value: 'red', label: 'Red' },
+                            { value: 'green', label: 'Green' },
+                            { value: 'blue', label: 'Blue' },
+                            { value: 'yellow', label: 'Yellow' }
+                        ]}
+                        value={multiSelect}
+                        onChange={setMultiSelect}
+                        multiple
+                        placeholder="Select colors..."
+                        size="sm"
+                     />
+                </div>
+
+                {/* Error State Select */}
+                <div>
+                     <label className="text-[9px] font-black uppercase tracking-wider text-gray-400 block mb-2 pl-1">Error State</label>
+                     <Select
+                        options={[
+                            { value: 'option1', label: 'Option 1' },
+                            { value: 'option2', label: 'Option 2' }
+                        ]}
+                        value={errorSelect}
+                        onChange={setErrorSelect}
+                        error="Please select a valid option"
+                        size="sm"
+                     />
+                </div>
+
+                {/* Disabled Select */}
+                <div>
+                     <label className="text-[9px] font-black uppercase tracking-wider text-gray-400 block mb-2 pl-1">Disabled Select</label>
+                     <Select
+                        options={[
+                            { value: 'disabled1', label: 'Option 1' },
+                            { value: 'disabled2', label: 'Option 2' }
+                        ]}
+                        value="disabled1"
+                        onChange={() => {}}
+                        disabled
+                        size="sm"
+                     />
+                </div>
+
+                {/* Grouped Options */}
+                <div>
+                     <label className="text-[9px] font-black uppercase tracking-wider text-gray-400 block mb-2 pl-1">Grouped Options</label>
+                     <Select
+                        options={[
+                            { value: 'fruit-apple', label: 'Apple', group: 'Fruits' },
+                            { value: 'fruit-banana', label: 'Banana', group: 'Fruits' },
+                            { value: 'veg-carrot', label: 'Carrot', group: 'Vegetables' },
+                            { value: 'veg-broccoli', label: 'Broccoli', group: 'Vegetables' }
+                        ]}
+                        value={groupedSelect}
+                        onChange={setGroupedSelect}
+                        placeholder="Select item..."
+                        size="sm"
+                     />
+                </div>
+
+                {/* Disabled BlobInput */}
                 <div>
                     <label className="text-[9px] font-black uppercase tracking-wider text-gray-400 block mb-2 pl-1">Disabled Field</label>
                     <BlobInput 
@@ -153,8 +246,8 @@ export const SectionInputs: React.FC = () => {
 
              </div>
 
-             <InfoBox variant="info" title="Full Coverage">
-                 <p className="text-xs text-gray-500 leading-relaxed">Sliders and Quantity inputs now fully participate in the Status Rail ecology, accepting validation states and aligning with the right-edge layout.</p>
+             <InfoBox variant="info" title="Select Component Features">
+                 <p className="text-xs text-gray-500 leading-relaxed">The Select component supports search, multi-select, grouped options, error states, disabled states, and custom sizing. Use it instead of BlobInput as="select" for all dropdown needs. It provides consistent styling with Surface components and proper accessibility.</p>
              </InfoBox>
           </div>
        </div>

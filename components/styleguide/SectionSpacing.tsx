@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
 import { StyleGuideHeader } from './StyleGuideHeader';
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
-import { RippleButton } from '../RippleButton';
+
 import { TextureOverlay } from '../TextureOverlay';
+import { ToggleGroup } from '../ToggleGroup';
 
 export const SectionSpacing: React.FC = () => {
     // Proximity Lab State
-    const [activeGap, setActiveGap] = useState<number>(4);
+    const [activeGap, setActiveGap] = useState<string>('4');
     const gapOptions = [
         { token: 2, label: 'Tight', desc: 'Related (8px)' },
         { token: 4, label: 'Normal', desc: 'Grouped (16px)' },
         { token: 8, label: 'Loose', desc: 'Distinct (32px)' }
     ];
+    const activeGapToken = Number(activeGap);
 
     // Grid System State
     const [baseUnit, setBaseUnit] = useState(4);
@@ -91,7 +93,7 @@ export const SectionSpacing: React.FC = () => {
                 <div>
                     <SubsectionHeader title="Grid Configuration" icon="fa-ruler-combined" />
                     
-                    <div className="bg-gray-50 rounded-[2.5rem] p-8 border border-gray-200 relative shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]">
+                    <div className="bg-gray-50 rounded-[var(--radius-xl)] p-8 border border-gray-200 relative shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]">
                         <div className="flex justify-between items-center mb-6">
                             <h4 className="text-xs font-bold uppercase tracking-widest text-gray-500">Base Grid Unit</h4>
                             <div className="flex bg-white p-1 rounded-full shadow-sm border border-gray-100">
@@ -115,14 +117,14 @@ export const SectionSpacing: React.FC = () => {
                         </div>
 
                         <div className="flex flex-col gap-3">
-                            <RippleButton 
+                            <button 
                                 onClick={fetchGridData}
                                 disabled={fetching}
                                 className={`w-full py-3 bg-white border border-gray-200 text-gray-700 rounded-xl font-bold text-xs uppercase tracking-widest shadow-sm hover:shadow-md flex items-center justify-center gap-2 ${fetching ? 'cursor-wait opacity-80' : ''}`}
                             >
                                 {fetching ? <i className="fas fa-circle-notch fa-spin text-pink-500"></i> : <i className="fas fa-cloud-download-alt text-gray-400"></i>}
                                 {fetching ? 'Fetching System...' : `Fetch ${baseUnit}pt Config`}
-                            </RippleButton>
+                            </button>
 
                             {gridData && (
                                 <div className="bg-gray-900 text-emerald-400 p-4 rounded-xl font-mono text-[10px] overflow-auto shadow-inner animate-fadeInUp border border-gray-800">
@@ -205,20 +207,19 @@ export const SectionSpacing: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
                 <div>
                      <SubsectionHeader title="Proximity & Grouping" icon="fa-magnet" />
-                     <div className="bg-gray-100 rounded-[2.5rem] p-4 md:p-8 min-h-[400px] flex flex-col items-center justify-center relative overflow-hidden shadow-inner border border-gray-200">
+                     <div className="bg-gray-100 rounded-[var(--radius-xl)] p-4 md:p-8 min-h-[400px] flex flex-col items-center justify-center relative overflow-hidden shadow-inner border border-gray-200">
                         <TextureOverlay type="dots" opacity={0.1} />
                         
                         {/* Control Panel */}
-                        <div className="absolute top-6 flex gap-2 bg-white/60 backdrop-blur p-1.5 rounded-full z-20 border border-gray-100 shadow-sm">
-                            {gapOptions.map(opt => (
-                                <button
-                                    key={opt.token}
-                                    onClick={() => setActiveGap(opt.token)}
-                                    className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-[var(--duration-slow)] ease-[var(--ease-out)] ${activeGap === opt.token ? 'bg-[var(--primary)] text-white shadow-md' : 'text-gray-500 hover:bg-white/80'}`}
-                                >
-                                    {opt.label}
-                                </button>
-                            ))}
+                        <div className="absolute top-6 z-20">
+                            <ToggleGroup
+                                options={gapOptions.map(opt => ({ value: String(opt.token), label: opt.label }))}
+                                value={activeGap}
+                                onChange={(val) => setActiveGap(val as string)}
+                                variant="minimal"
+                                size="sm"
+                                className="bg-white/60 backdrop-blur p-1.5 rounded-full border border-gray-100 shadow-sm"
+                            />
                         </div>
 
                         {/* The Component being tested */}
@@ -228,16 +229,16 @@ export const SectionSpacing: React.FC = () => {
                             </div>
                             
                             {/* Variable Gap Area */}
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: `${activeGap * baseUnit}px`, transition: `gap var(--duration-slower) var(--ease-bounce)` }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: `${activeGapToken * baseUnit}px`, transition: `gap var(--duration-slower) var(--ease-bounce)` }}>
                                 <div>
                                     <div className="h-4 w-3/4 bg-gray-900 rounded-full mb-2"></div>
                                     <div className="h-2 w-full bg-gray-100 rounded-full"></div>
                                     <div className="h-2 w-2/3 bg-gray-100 rounded-full mt-1"></div>
                                 </div>
                                 
-                                <RippleButton className="w-full py-3 bg-gray-900 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-lg shadow-gray-200 hover:bg-black">
+                                <button className="w-full py-3 bg-gray-900 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-lg shadow-gray-200 hover:bg-black">
                                     Add to Cart
-                                </RippleButton>
+                                </button>
                             </div>
                         </div>
                         
@@ -246,10 +247,10 @@ export const SectionSpacing: React.FC = () => {
                              <div className="h-px w-2 bg-gray-300"></div>
                              <div 
                                 className="w-px bg-pink-400 relative transition-all duration-[var(--duration-slower)] ease-[var(--ease-bounce)]"
-                                style={{ height: `${activeGap * baseUnit}px` }}
+                                style={{ height: `${activeGapToken * baseUnit}px` }}
                              >
                                  <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[9px] font-mono text-pink-500 font-bold whitespace-nowrap bg-pink-50 px-1 rounded shadow-sm border border-pink-100">
-                                     {activeGap * baseUnit}px
+                                     {activeGapToken * baseUnit}px
                                  </span>
                              </div>
                              <div className="h-px w-2 bg-gray-300"></div>
@@ -261,7 +262,7 @@ export const SectionSpacing: React.FC = () => {
                     <SubsectionHeader title="Layout & Components" icon="fa-th-large" />
                     
                     {/* Interactive Diagram for Layout */}
-                    <div className="bg-white border border-gray-200 rounded-[2.5rem] p-8 mb-8 relative shadow-sm h-[400px] flex flex-col justify-center">
+                    <div className="bg-white border border-gray-200 rounded-[var(--radius-xl)] p-8 mb-8 relative shadow-sm h-[400px] flex flex-col justify-center">
                         <div className="flex gap-4 h-48 w-full">
                             {/* Sidebar Sim */}
                             <div className="w-1/3 bg-gray-50 rounded-2xl border border-gray-100 flex items-center justify-center relative">

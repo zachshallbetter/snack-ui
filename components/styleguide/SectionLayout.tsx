@@ -41,7 +41,7 @@ export const SectionLayout: React.FC = () => {
 
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 mb-8">
                          {/* Interactive Variant */}
-                         <div className="bg-white border border-gray-100 rounded-[2.5rem] p-8 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)] transition-all duration-500">
+                         <div className="bg-white border border-gray-100 rounded-[var(--radius-xl)] p-8 shadow-[var(--shadow-1)] transition-all duration-500">
                              <PageHeader 
                                 section="Personal Workspace" 
                                 title="My Pantry" 

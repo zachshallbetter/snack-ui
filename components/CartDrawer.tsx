@@ -1,12 +1,13 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { CartItem } from '../types';
-import { RippleButton } from './RippleButton';
+import { IconButton } from './IconButton';
 import { TextureOverlay } from './TextureOverlay';
 import { BlobInput } from './BlobInput';
 import { PageHeader } from './PageHeader';
 import { EmptyState } from './EmptyState';
 import { QuantityStepper } from './QuantityStepper';
 import { Label, HeadingS } from './Typography';
+import { Surface } from './ui/Surface';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -94,16 +95,22 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       />
 
       {/* Modal Panel */}
-      <div 
+      <div
         ref={drawerRef}
         className={`
-            relative w-full max-w-lg max-h-[85vh] bg-gray-50 flex flex-col
-            transform transition-all duration-500 cubic-bezier(0.175, 0.885, 0.32, 1.275)
+            relative w-full max-w-lg max-h-[85vh]
+            transform transition-all duration-[var(--duration-slower)] ease-[var(--ease-bounce)]
             ${modalClass}
-            rounded-[3rem] border border-white/60 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] ring-1 ring-black/5 overflow-hidden
         `}
       >
-        <TextureOverlay type="grain" opacity={0.03} />
+        <Surface
+          variant="default"
+          shadow="3"
+          texture="grain"
+          textureOpacity={0.03}
+          className="flex flex-col max-h-[85vh] overflow-hidden rounded-[var(--radius-2xl)]"
+          padding="p-0"
+        >
         
         {/* Header */}
         <div className="flex items-start justify-between px-8 pt-8 pb-4 relative z-10 shrink-0 bg-gradient-to-b from-white to-transparent">
@@ -117,14 +124,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     className="mb-0"
                 />
             </div>
-            <RippleButton 
+            <IconButton
+                icon="fa-times"
+                size="md"
+                variant="ghost"
                 ref={closeButtonRef}
                 onClick={handleClose}
-                className="w-10 h-10 rounded-xl bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-gray-900 transition-colors flex items-center justify-center"
-                aria-label="Close cart"
-            >
-                <i className="fas fa-times"></i>
-            </RippleButton>
+                className="w-10 h-10 rounded-xl bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-gray-900"
+                ariaLabel="Close cart"
+            />
         </div>
 
         {/* Scrollable Items */}
@@ -136,12 +144,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     description="Looks like you haven't added any stickers yet."
                     colorTheme="purple"
                     action={
-                        <RippleButton 
+                        <button
                             onClick={handleClose}
-                            className="px-6 py-3 bg-white border border-gray-200 text-gray-600 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-gray-50 hover:border-gray-300"
+                            className="px-6 py-3 bg-white border border-gray-200 text-gray-600 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-gray-50 hover:border-gray-300 cursor-pointer transition-colors"
                         >
                             Start Shopping
-                        </RippleButton>
+                        </button>
                     }
                 />
             ) : (
@@ -223,15 +231,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </div>
                 </div>
 
-                <RippleButton 
+                <button
                     onClick={onCheckout}
-                    className="w-full py-4 bg-gray-900 text-white rounded-2xl font-black text-sm uppercase tracking-[0.2em] hover:bg-[var(--primary)] shadow-xl shadow-gray-300 hover:shadow-pink-200 flex items-center justify-center gap-3 group transition-all transform active:scale-95"
+                    className="w-full py-4 bg-gray-900 text-white rounded-2xl font-black text-sm uppercase tracking-[0.2em] hover:bg-[var(--primary)] shadow-xl shadow-gray-300 hover:shadow-pink-200 flex items-center justify-center gap-3 group transition-colors cursor-pointer active:scale-95"
                 >
                     <span>Checkout</span>
                     <i className="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
-                </RippleButton>
+                </button>
             </div>
         )}
+        </Surface>
       </div>
     </div>
   );

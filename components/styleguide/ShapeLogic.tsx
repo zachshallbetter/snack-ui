@@ -1,26 +1,25 @@
 import React, { useState } from 'react';
 import { UsageRule, SubsectionHeader } from './StyleGuideUtils';
-import { RippleButton } from '../RippleButton';
+import { ToggleGroup } from '../ToggleGroup';
+
 
 export const ShapeLogic: React.FC = () => {
-  const [radius, setRadius] = useState<string>('rounded-[2.5rem]');
-  const [label, setLabel] = useState<string>('Sticker (40px)');
-  const [activePreset, setActivePreset] = useState(2);
+  const [selectedRadius, setSelectedRadius] = useState<string>('sticker');
 
   const radii = [
-      { r: 'rounded-lg', l: 'Standard (8px)', desc: 'Too sharp', val: 8 },
-      { r: 'rounded-3xl', l: 'Modern (24px)', desc: 'Generic', val: 24 },
-      { r: 'rounded-[2.5rem]', l: 'Sticker (40px)', desc: 'Brand Correct', val: 40 }
+      { value: 'standard', r: 'rounded-lg', l: 'Standard (8px)', desc: 'Too sharp', val: 8 },
+      { value: 'modern', r: 'rounded-3xl', l: 'Modern (24px)', desc: 'Generic', val: 24 },
+      { value: 'sticker', r: 'rounded-[var(--radius-xl)]', l: 'Sticker (40px)', desc: 'Brand Correct', val: 40 }
   ];
   
-  const currentVal = radii[activePreset].val;
+  const current = radii.find(r => r.value === selectedRadius) || radii[2];
+  const currentVal = current.val;
   const padding = 20;
   const innerRadius = Math.max(12, currentVal - padding);
 
-  const handleSetRadius = (index: number) => {
-      setActivePreset(index);
-      setRadius(radii[index].r);
-      setLabel(radii[index].l);
+  const handleSetRadius = (value: string) => {
+      const radius = radii.find(r => r.value === value) || radii[2];
+      setSelectedRadius(value);
   };
 
   return (
@@ -28,23 +27,22 @@ export const ShapeLogic: React.FC = () => {
         <SubsectionHeader title="Shape & Border Logic" icon="fa-vector-square" />
         
         {/* Interactive Shape Demo */}
-        <div className="bg-white h-64 flex flex-col items-center justify-center mb-8 relative shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)] transition-all duration-500 overflow-hidden shrink-0 border-reaction" style={{ borderRadius: '2.5rem' }}>
+        <div className="bg-white h-64 flex flex-col items-center justify-center mb-8 relative shadow-[var(--shadow-1)] transition-all duration-500 overflow-hidden shrink-0 border-reaction" style={{ borderRadius: 'var(--radius-xl)' }}>
             
-            <div className={`w-40 h-40 mb-8 bg-gray-900 shadow-xl flex flex-col items-center justify-center text-white transition-all duration-500 transform-gpu ${radius}`}>
+            <div className={`w-40 h-40 mb-8 bg-gray-900 shadow-xl flex flex-col items-center justify-center text-white transition-all duration-500 transform-gpu ${current.r}`}>
                 <span className="text-3xl mb-1"><i className="fas fa-cube"></i></span>
-                <span className="text-[10px] font-bold uppercase tracking-widest">{label}</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest">{current.l}</span>
             </div>
 
-            <div className="absolute bottom-4 flex gap-2 bg-gray-100 p-1 rounded-full z-10">
-                {radii.map((item, i) => (
-                    <button
-                        key={item.r}
-                        onClick={() => handleSetRadius(i)}
-                        className={`px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest transition-all ${radius === item.r ? 'bg-white shadow-sm text-[var(--primary)]' : 'text-gray-400 hover:text-gray-600'}`}
-                    >
-                        {item.l.split(' ')[0]}
-                    </button>
-                ))}
+            <div className="absolute bottom-4 z-10">
+                <ToggleGroup
+                    options={radii.map(r => ({ value: r.value, label: r.l.split(' ')[0] }))}
+                    value={selectedRadius}
+                    onChange={handleSetRadius}
+                    variant="light"
+                    size="sm"
+                    className="bg-gray-100 p-1 rounded-full"
+                />
             </div>
             
             <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:20px_20px]"></div>
@@ -53,8 +51,8 @@ export const ShapeLogic: React.FC = () => {
         <div className="space-y-6 flex-1">
             <UsageRule 
                 title="Border Radius Strategy" 
-                rule="All structural containers (Cards, Blocks, Modals) must use 40px radius (rounded-[2.5rem]) to mimic die-cut vinyl stickers. This extreme roundness defines the 'friendly' physics of the UI."
-                code="rounded-[2.5rem]" 
+                rule="All structural containers (Cards, Blocks, Modals) must use 40px radius (rounded-[var(--radius-xl)]) to mimic die-cut vinyl stickers. This extreme roundness defines the 'friendly' physics of the UI."
+                code="rounded-[var(--radius-xl)]" 
             />
 
             {/* Token Reference */}

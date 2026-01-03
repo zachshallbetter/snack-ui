@@ -4,6 +4,7 @@ import { OrderCard } from '../OrderCard';
 import { Order } from '../../types';
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
 import { TextureOverlay } from '../TextureOverlay';
+import { ToggleGroup } from '../ToggleGroup';
 
 export const SectionData: React.FC = () => {
   const [status, setStatus] = useState<'shipped' | 'delivered' | 'processing'>('shipped');
@@ -26,18 +27,23 @@ export const SectionData: React.FC = () => {
          <div>
              <SubsectionHeader title="Row Lab" icon="fa-list-ul" />
              
-             <div className="bg-white border border-gray-100 rounded-[2.5rem] p-8 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] relative overflow-hidden mb-6">
+             <div className="bg-white border border-gray-100 rounded-[var(--radius-xl)] p-8 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] relative overflow-hidden mb-6">
                  <TextureOverlay type="grid" opacity={0.05} />
                  
                  {/* Controls */}
                  <div className="flex gap-4 mb-8 relative z-10 justify-center">
-                    <div className="flex bg-gray-100 p-1 rounded-full">
-                        {(['processing', 'shipped', 'delivered'] as const).map(s => (
-                            <button key={s} onClick={() => setStatus(s)} className={`px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wide transition-all ${status === s ? 'bg-white shadow-sm text-gray-900' : 'text-gray-400 hover:text-gray-600'}`}>
-                                {s}
-                            </button>
-                        ))}
-                    </div>
+                    <ToggleGroup
+                        options={[
+                            { value: 'processing', label: 'Processing' },
+                            { value: 'shipped', label: 'Shipped' },
+                            { value: 'delivered', label: 'Delivered' }
+                        ]}
+                        value={status}
+                        onChange={(val) => setStatus(val as 'shipped' | 'delivered' | 'processing')}
+                        variant="light"
+                        size="sm"
+                        className="bg-gray-100 p-1 rounded-full"
+                    />
                     <div className="flex bg-gray-100 p-1 rounded-full items-center">
                          <button onClick={() => setItems(Math.max(1, items - 1))} className="w-6 h-6 flex items-center justify-center text-gray-500 hover:bg-white rounded-full transition-colors"><i className="fas fa-minus text-[8px]"></i></button>
                          <span className="text-[9px] font-mono w-6 text-center">{items}</span>

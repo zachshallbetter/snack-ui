@@ -92,7 +92,7 @@ export const TextureOverlay: React.FC<TextureOverlayProps> = React.memo(({
   return (
     <div 
       data-component="texture-overlay"
-      className={`absolute inset-0 pointer-events-none rounded-[inherit] z-0 overflow-hidden mix-blend-multiply ${className}`}
+      className={`absolute inset-0 pointer-events-none rounded-[inherit] z-0 overflow-hidden ${className}`}
       style={{ opacity, ...style }}
       aria-hidden="true"
     >

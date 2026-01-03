@@ -4,7 +4,7 @@ import { ProductCard } from '../ProductCard';
 import { Product } from '../../types';
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
 import { TextureOverlay } from '../TextureOverlay';
-import { BlobSegmentedControl } from '../BlobSegmentedControl';
+import { ToggleGroup } from '../ToggleGroup';
 import { InteractionItem } from '../InteractionItem';
 import { ResetButton } from '../ResetButton';
 import { InfoCard } from '../InfoCard';
@@ -48,11 +48,11 @@ export const SectionCards: React.FC = () => {
           <div>
               <SubsectionHeader title="Product Card Lab" icon="fa-box-open" />
               
-              <div className="rounded-[2.5rem] p-10 min-h-[500px] flex flex-col items-center mb-8 relative overflow-visible">
+              <div className="rounded-[var(--radius-xl)] p-10 min-h-[500px] flex flex-col items-center mb-8 relative overflow-visible">
                    
                    {/* Goopy Controls - Now positioned with flex for safety */}
                    <div className="z-20 w-auto max-w-full mb-12 overflow-x-auto no-scrollbar px-4">
-                       <BlobSegmentedControl 
+                       <ToggleGroup 
                            options={[
                                { label: 'Standard', value: 'standard' },
                                { label: 'Saved', value: 'saved' },
@@ -68,7 +68,7 @@ export const SectionCards: React.FC = () => {
                    </div>
 
                    {/* The Subject */}
-                   <div className="w-full max-w-[300px] aspect-[4/5] relative z-10 transition-all duration-500 overflow-visible" style={{ padding: '30px', margin: '-30px' }}>
+                   <div className="w-full max-w-[400px] aspect-[4/5] relative z-10 transition-all duration-500 overflow-visible" style={{ padding: '30px', margin: '-30px' }}>
                         <ProductCard 
                             product={DEMO_PRODUCT} 
                             displayMode={mode === 'sale' ? 'sale' : 'standard'}

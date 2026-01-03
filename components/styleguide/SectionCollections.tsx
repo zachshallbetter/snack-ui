@@ -22,7 +22,7 @@ export const SectionCollections: React.FC = () => {
                <SubsectionHeader title="Collection Preview" icon="fa-th" className="mb-6" />
 
                {/* The Grid Container - Simulating a real layout */}
-               <div className="bg-gray-50 rounded-[3rem] p-6 md:p-8 border border-gray-200">
+               <div className="bg-gray-50 rounded-[var(--radius-2xl)] p-6 md:p-8 border border-gray-200">
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 auto-rows-min grid-flow-dense">
                         
                         {/* 1. Huge Feature - Dark Mode */}
@@ -77,7 +77,7 @@ export const SectionCollections: React.FC = () => {
                
                <div>
                    <SubsectionHeader title="Depth & Physics" />
-                   <div className="relative h-64 bg-white border border-gray-100 rounded-[2.5rem] overflow-hidden group mb-6 shadow-sm">
+                   <div className="relative h-64 bg-white border border-gray-100 rounded-[var(--radius-xl)] overflow-hidden group mb-6 shadow-sm">
                         {/* Mini Anatomy View */}
                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                              <div className="text-6xl filter drop-shadow-2xl grayscale opacity-30 group-hover:scale-110 transition-transform duration-700">📦</div>

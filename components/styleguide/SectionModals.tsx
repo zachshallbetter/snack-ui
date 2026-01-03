@@ -2,9 +2,9 @@
 import React, { useState } from 'react';
 import { StyleGuideHeader } from './StyleGuideHeader';
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
-import { RippleButton } from '../RippleButton';
+
 import { ActionButton } from '../ActionButton';
-import { BlobSegmentedControl } from '../BlobSegmentedControl';
+import { ToggleGroup } from '../ToggleGroup';
 import { BlobInput } from '../BlobInput';
 import { TextureOverlay } from '../TextureOverlay';
 import { HeadingL, HeadingS, Body, Label } from '../Typography';
@@ -35,7 +35,7 @@ export const SectionModals: React.FC = () => {
             <SubsectionHeader title="Modal Laboratory" icon="fa-window-maximize" />
             
             {/* Simulation Viewport */}
-            <div className="bg-gray-100 rounded-[3rem] border border-gray-200 h-[700px] relative overflow-hidden flex flex-col shadow-inner group selection:bg-pink-200">
+            <div className="bg-gray-100 rounded-[var(--radius-2xl)] border border-gray-200 h-[700px] relative overflow-hidden flex flex-col shadow-inner group selection:bg-pink-200">
                 <TextureOverlay type="grid" opacity={0.05} />
                 
                 {/* Simulated App Background Content */}
@@ -81,14 +81,14 @@ export const SectionModals: React.FC = () => {
                             flex flex-col overflow-hidden border border-gray-100
                             ${modalType === 'sheet' 
                                 ? 'w-full h-[90%] mt-auto rounded-t-[2.5rem] rounded-b-none translate-y-0' 
-                                : 'w-[85%] max-w-sm rounded-[2.5rem]'}
+                                : 'w-[85%] max-w-sm rounded-[var(--radius-xl)]'}
                             ${!isOpen ? (modalType === 'sheet' ? 'translate-y-full' : 'scale-90 opacity-0 translate-y-8') : ''}
                         `}
                     >
                         {/* Modal Content Switcher */}
                         {modalType === 'alert' && (
                             <div className="p-8 text-center">
-                                <div className="w-20 h-20 bg-red-50 text-red-500 rounded-[1.5rem] flex items-center justify-center text-3xl mb-6 mx-auto shadow-sm border border-red-100 animate-[bounce_0.5s_ease-out]">
+                                <div className="w-20 h-20 bg-red-50 text-red-500 rounded-[var(--radius-md)] flex items-center justify-center text-3xl mb-6 mx-auto shadow-sm border border-red-100 animate-[bounce_0.5s_ease-out]">
                                     <i className="fas fa-trash-alt"></i>
                                 </div>
                                 <HeadingS className="mb-2">Delete Collection?</HeadingS>
@@ -96,12 +96,12 @@ export const SectionModals: React.FC = () => {
                                     This action cannot be undone. All stickers in this collection will be lost in the void forever.
                                 </Body>
                                 <div className="grid grid-cols-2 gap-3">
-                                    <RippleButton onClick={() => setIsOpen(false)} className="py-4 bg-white border border-gray-200 text-gray-600 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-gray-50">
+                                    <button onClick={() => setIsOpen(false)} className="py-4 bg-white border border-gray-200 text-gray-600 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-gray-50">
                                         Cancel
-                                    </RippleButton>
-                                    <RippleButton onClick={() => setIsOpen(false)} className="py-4 bg-red-500 text-white rounded-2xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-red-200 hover:bg-red-600">
+                                    </button>
+                                    <button onClick={() => setIsOpen(false)} className="py-4 bg-red-500 text-white rounded-2xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-red-200 hover:bg-red-600">
                                         Delete
-                                    </RippleButton>
+                                    </button>
                                 </div>
                             </div>
                         )}
@@ -116,9 +116,9 @@ export const SectionModals: React.FC = () => {
                                     <BlobInput label="Display Name" defaultValue="Sticker Fan" icon="fa-user" />
                                     <BlobInput label="Bio" defaultValue="I love stickers!" icon="fa-pen" />
                                 </div>
-                                <RippleButton onClick={() => setIsOpen(false)} className="w-full py-4 bg-gray-900 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg hover:shadow-xl hover:scale-[1.01] active:scale-[0.98]">
+                                <button onClick={() => setIsOpen(false)} className="w-full py-4 bg-gray-900 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg hover:shadow-xl hover:scale-[1.01] active:scale-[0.98]">
                                     Save Changes
-                                </RippleButton>
+                                </button>
                             </div>
                         )}
 
@@ -148,9 +148,9 @@ export const SectionModals: React.FC = () => {
                                     </div>
                                 </div>
                                 <div className="p-6 pb-8 border-t border-gray-100 bg-white">
-                                    <RippleButton onClick={() => setIsOpen(false)} className="w-full py-4 bg-[var(--primary)] text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-pink-200 hover:brightness-110 active:scale-95">
+                                    <button onClick={() => setIsOpen(false)} className="w-full py-4 bg-[var(--primary)] text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-pink-200 hover:brightness-110 active:scale-95">
                                         Got It
-                                    </RippleButton>
+                                    </button>
                                 </div>
                             </div>
                         )}
@@ -160,7 +160,7 @@ export const SectionModals: React.FC = () => {
                 {/* Lab Controls (Floating at TOP to avoid Sheet overlap) */}
                 <div className="absolute top-6 left-6 right-6 flex justify-between items-start z-30 pointer-events-none">
                     <div className="pointer-events-auto bg-white/80 backdrop-blur-md p-1 rounded-[1.2rem] shadow-lg border border-white/50 w-auto min-w-[200px]">
-                        <BlobSegmentedControl 
+                        <ToggleGroup 
                             options={[
                                 { label: 'Alert', value: 'alert' },
                                 { label: 'Form', value: 'form' },
@@ -175,12 +175,12 @@ export const SectionModals: React.FC = () => {
                     </div>
                     
                     <div className="pointer-events-auto ml-4">
-                        <RippleButton 
+                        <button 
                             onClick={() => setIsOpen(!isOpen)}
                             className={`w-12 h-12 rounded-full shadow-xl flex items-center justify-center text-lg hover:scale-110 transition-transform ${isOpen ? 'bg-white text-gray-900' : 'bg-gray-900 text-white'}`}
                         >
                             <i className={`fas ${isOpen ? 'fa-eye-slash' : 'fa-eye'}`}></i>
-                        </RippleButton>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -200,7 +200,7 @@ export const SectionModals: React.FC = () => {
                     />
                     <UsageRule 
                         title="Border Radius"
-                        rule="Modals strictly adhere to the 40px (rounded-[2.5rem]) corner radius. This large radius distinguishes them as 'overlay' surfaces distinct from the base UI."
+                        rule="Modals strictly adhere to the 40px (rounded-[var(--radius-xl)]) corner radius. This large radius distinguishes them as 'overlay' surfaces distinct from the base UI."
                     />
                     <UsageRule 
                         title="Backdrop Filter"
@@ -244,12 +244,12 @@ export const SectionModals: React.FC = () => {
       <div className="mt-20">
         <SubsectionHeader title="Complex Product Modal" icon="fa-cube" />
         
-        <div className="relative bg-gray-200 rounded-[3rem] p-8 md:p-16 min-h-[800px] flex items-center justify-center overflow-hidden">
+        <div className="relative bg-gray-200 rounded-[var(--radius-2xl)] p-8 md:p-16 min-h-[800px] flex items-center justify-center overflow-hidden">
             {/* Background Texture/Grid */}
             <div className="absolute inset-0 opacity-10 pointer-events-none bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
             
             {/* The Modal Itself */}
-            <div className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-5xl flex flex-col md:flex-row overflow-hidden border border-white/50 relative z-10 animate-fadeInUp">
+            <div className="bg-white rounded-[var(--radius-xl)] shadow-2xl w-full max-w-5xl flex flex-col md:flex-row overflow-hidden border border-white/50 relative z-10 animate-fadeInUp">
                 
                 {/* Left Panel: Preview */}
                 <div className="flex-1 bg-gray-50 p-8 relative flex flex-col items-center justify-center min-h-[400px]">
@@ -257,7 +257,7 @@ export const SectionModals: React.FC = () => {
                     
                     {/* Top Controls (Floating) */}
                     <div className="absolute top-8 z-10">
-                        <BlobSegmentedControl 
+                        <ToggleGroup 
                             options={[
                                 { label: 'Original', value: 'orig' },
                                 { label: 'Sticker', value: 'sticker' },
@@ -301,7 +301,7 @@ export const SectionModals: React.FC = () => {
                         
                         {/* Cut Type */}
                         <div>
-                            <BlobSegmentedControl 
+                            <ToggleGroup 
                                 options={[
                                     { label: 'Die-Cut', value: 'die' },
                                     { label: 'Kiss-Cut', value: 'kiss' },
@@ -329,16 +329,16 @@ export const SectionModals: React.FC = () => {
                     {/* Actions */}
                     <div className="space-y-4">
                         <div className="flex gap-4">
-                            <RippleButton className="flex-1 py-4 bg-gray-100 text-gray-600 font-bold rounded-2xl text-xs uppercase tracking-widest hover:bg-gray-200 shadow-sm border border-gray-200">
+                            <button className="flex-1 py-4 bg-gray-100 text-gray-600 font-bold rounded-2xl text-xs uppercase tracking-widest hover:bg-gray-200 shadow-sm border border-gray-200">
                                 <i className="fas fa-star mr-2 text-gray-400"></i> Save
-                            </RippleButton>
-                            <RippleButton className="flex-1 py-4 bg-pink-50 text-pink-500 font-bold rounded-2xl text-xs uppercase tracking-widest hover:bg-pink-100 shadow-sm border border-pink-100">
+                            </button>
+                            <button className="flex-1 py-4 bg-pink-50 text-pink-500 font-bold rounded-2xl text-xs uppercase tracking-widest hover:bg-pink-100 shadow-sm border border-pink-100">
                                 <i className="fas fa-utensils mr-2"></i> Chef Taste
-                            </RippleButton>
+                            </button>
                         </div>
-                        <RippleButton className="w-full py-5 bg-gray-900 text-white font-black rounded-2xl text-xs uppercase tracking-[0.2em] shadow-xl hover:shadow-2xl hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-3">
+                        <button className="w-full py-5 bg-gray-900 text-white font-black rounded-2xl text-xs uppercase tracking-[0.2em] shadow-xl hover:shadow-2xl hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-3">
                             <i className="fas fa-cloud-download-alt"></i> Export Component
-                        </RippleButton>
+                        </button>
                     </div>
 
                     {/* Footer Debug */}

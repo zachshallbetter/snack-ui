@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
 import { StyleGuideHeader } from './StyleGuideHeader';
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
+import { ToggleGroup } from '../ToggleGroup';
 
 export const SectionDepth: React.FC = () => {
-    const [level, setLevel] = useState(1);
+    const [level, setLevel] = useState<string>('grounded');
 
     const levels = [
-        { lvl: 0, label: 'Flat', shadow: 'shadow-none', y: 'translate-y-0', desc: 'Backgrounds, Base Layer' },
-        { lvl: 1, label: 'Grounded', shadow: 'shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)]', y: 'translate-y-0', desc: 'Cards, Panels, Inputs' },
-        { lvl: 2, label: 'Raised', shadow: 'shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)]', y: '-translate-y-2', desc: 'Hover States, Active Elements' },
-        { lvl: 3, label: 'Floating', shadow: 'shadow-[0_35px_60px_-15px_rgba(0,0,0,0.15)]', y: '-translate-y-4', desc: 'Modals, Toasts, Sticky Nav' }
+        { value: 'flat', label: 'Flat', shadow: 'shadow-none', y: 'translate-y-0', desc: 'Backgrounds, Base Layer' },
+        { value: 'grounded', label: 'Grounded', shadow: 'shadow-[var(--shadow-1)]', y: 'translate-y-0', desc: 'Cards, Panels, Inputs' },
+        { value: 'raised', label: 'Raised', shadow: 'shadow-[var(--shadow-2)]', y: '-translate-y-2', desc: 'Hover States, Active Elements' },
+        { value: 'floating', label: 'Floating', shadow: 'shadow-[var(--shadow-3)]', y: '-translate-y-4', desc: 'Modals, Toasts, Sticky Nav' }
     ];
 
-    const current = levels[level];
+    const current = levels.find(l => l.value === level) || levels[1];
+    const levelIndex = levels.findIndex(l => l.value === level);
 
     return (
         <section>
@@ -22,19 +24,19 @@ export const SectionDepth: React.FC = () => {
                  {/* 3D Visualizer */}
                  <div>
                     <SubsectionHeader title="Levitation Lab" icon="fa-layer-group" />
-                    <div className="bg-gray-50 rounded-[2.5rem] h-[400px] flex flex-col items-center justify-center relative perspective-1000 overflow-hidden border border-gray-200 shadow-inner">
+                    <div className="bg-gray-50 rounded-[var(--radius-xl)] h-[400px] flex flex-col items-center justify-center relative perspective-1000 overflow-hidden border border-gray-200 shadow-inner">
                         
                         {/* Controls */}
-                        <div className="absolute bottom-8 flex gap-2 bg-white p-1.5 rounded-2xl shadow-sm z-20 border border-gray-100">
-                            {levels.map((l, i) => (
-                                <button
-                                    key={i}
-                                    onClick={() => setLevel(i)}
-                                    className={`px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${level === i ? 'bg-gray-900 text-white shadow-md' : 'text-gray-400 hover:bg-gray-50'}`}
-                                >
-                                    {l.label}
-                                </button>
-                            ))}
+                        <div className="absolute bottom-8 z-20">
+                            <ToggleGroup
+                                options={levels.map(l => ({ value: l.value, label: l.label }))}
+                                value={level}
+                                onChange={(val) => setLevel(val as string)}
+                                variant="dark"
+                                blobColor="bg-gray-900"
+                                size="sm"
+                                className="bg-white p-1.5 rounded-2xl shadow-sm border border-gray-100"
+                            />
                         </div>
 
                         {/* The Floating Card */}
@@ -43,11 +45,11 @@ export const SectionDepth: React.FC = () => {
                         >
                             <div className="text-center">
                                 <i className="fas fa-cube text-3xl text-[var(--primary)] mb-2 block"></i>
-                                <span className="text-[10px] font-black uppercase tracking-widest text-gray-300">Level {level}</span>
+                                <span className="text-[10px] font-black uppercase tracking-widest text-gray-300">Level {levelIndex}</span>
                             </div>
                             
                             {/* Simulated physical thickness (fake 3d extrusion) */}
-                            {level > 0 && (
+                            {levelIndex > 0 && (
                                 <div className="absolute -bottom-1 left-4 right-4 h-4 bg-gray-200 rounded-[2rem] -z-10 blur-md opacity-30 transition-opacity"></div>
                             )}
                         </div>
@@ -56,8 +58,8 @@ export const SectionDepth: React.FC = () => {
                         <div 
                             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-black rounded-full blur-3xl transition-all duration-700 pointer-events-none"
                             style={{ 
-                                opacity: 0.1 - (level * 0.02),
-                                transform: `translate(-50%, ${60 + (level * 10)}px) scale(${1 - (level * 0.1)})`
+                                opacity: 0.1 - (levelIndex * 0.02),
+                                transform: `translate(-50%, ${60 + (levelIndex * 10)}px) scale(${1 - (levelIndex * 0.1)})`
                             }}
                         ></div>
 
@@ -78,13 +80,13 @@ export const SectionDepth: React.FC = () => {
                         <div className="grid grid-cols-1 gap-3">
                             {levels.map((l, i) => (
                                 <div 
-                                    key={i} 
-                                    onClick={() => setLevel(i)}
-                                    className={`flex items-center gap-4 p-3 rounded-2xl transition-all cursor-pointer border ${level === i ? 'bg-pink-50 border-pink-200 scale-[1.02]' : 'bg-transparent border-transparent hover:bg-gray-50'}`}
+                                    key={l.value} 
+                                    onClick={() => setLevel(l.value)}
+                                    className={`flex items-center gap-4 p-3 rounded-2xl transition-all cursor-pointer border ${level === l.value ? 'bg-pink-50 border-pink-200 scale-[1.02]' : 'bg-transparent border-transparent hover:bg-gray-50'}`}
                                 >
-                                    <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-[10px] font-bold transition-colors ${level === i ? 'bg-[var(--primary)] text-white shadow-md shadow-pink-200' : 'bg-gray-100 text-gray-400'}`}>L{i}</span>
+                                    <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-[10px] font-bold transition-colors ${level === l.value ? 'bg-[var(--primary)] text-white shadow-md shadow-pink-200' : 'bg-gray-100 text-gray-400'}`}>L{i}</span>
                                     <div>
-                                        <div className={`text-xs font-bold ${level === i ? 'text-gray-900' : 'text-gray-500'}`}>{l.label}</div>
+                                        <div className={`text-xs font-bold ${level === l.value ? 'text-gray-900' : 'text-gray-500'}`}>{l.label}</div>
                                         <div className="text-[10px] text-gray-400">{l.desc}</div>
                                     </div>
                                 </div>

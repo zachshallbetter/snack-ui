@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { StyleGuideHeader } from './StyleGuideHeader';
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
 import { TextureOverlay } from '../TextureOverlay';
+import { ToggleGroup } from '../ToggleGroup';
 
 export const SectionBentoGrid: React.FC = () => {
   const [device, setDevice] = useState<'mobile' | 'tablet' | 'desktop'>('desktop');
@@ -44,22 +45,24 @@ export const SectionBentoGrid: React.FC = () => {
             <div className="xl:col-span-2">
                 <SubsectionHeader title="Grid Laboratory" icon="fa-border-all" />
                 
-                <div className="bg-gray-100 rounded-[3rem] p-8 border border-gray-200 min-h-[600px] max-h-[800px] flex flex-col relative overflow-hidden">
+                <div className="bg-gray-100 rounded-[var(--radius-2xl)] p-8 border border-gray-200 min-h-[600px] max-h-[800px] flex flex-col relative overflow-hidden">
                     <TextureOverlay type="grid" opacity={0.05} />
 
                     {/* Controls */}
                     <div className="flex flex-col md:flex-row justify-between items-center mb-8 relative z-10 gap-4">
-                        <div className="flex bg-white p-1 rounded-full shadow-sm border border-gray-100">
-                            {(['mobile', 'tablet', 'desktop'] as const).map(d => (
-                                <button
-                                    key={d}
-                                    onClick={() => setDevice(d)}
-                                    className={`px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all duration-[var(--duration-slow)] ease-[var(--ease-out)] ${device === d ? 'bg-gray-900 text-white shadow-md' : 'text-gray-400 hover:text-gray-600'}`}
-                                >
-                                    {d}
-                                </button>
-                            ))}
-                        </div>
+                        <ToggleGroup
+                            options={[
+                                { value: 'mobile', label: 'Mobile' },
+                                { value: 'tablet', label: 'Tablet' },
+                                { value: 'desktop', label: 'Desktop' }
+                            ]}
+                            value={device}
+                            onChange={(val) => setDevice(val as 'mobile' | 'tablet' | 'desktop')}
+                            variant="light"
+                            size="sm"
+                            blobColor="bg-gray-900"
+                            className="bg-white p-1 rounded-full shadow-sm border border-gray-100"
+                        />
                         
                         <div className="flex gap-2">
                             <button 

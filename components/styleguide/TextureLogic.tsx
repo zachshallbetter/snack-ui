@@ -124,7 +124,7 @@ export const TextureDeepDive: React.FC = () => (
     <div className="mb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
             {/* Visual Layer Stack */}
-            <div className="bg-gray-100 rounded-[2.5rem] p-8 border border-gray-200 relative overflow-hidden h-full flex flex-col justify-center perspective-1000 group min-h-[300px] !shadow-none">
+            <div className="bg-gray-100 rounded-[var(--radius-xl)] p-8 border border-gray-200 relative overflow-hidden h-full flex flex-col justify-center perspective-1000 group min-h-[300px] !shadow-none">
                  <div className="text-center mb-8 relative z-10">
                     <h3 className="font-black text-gray-400 text-xs uppercase tracking-widest mb-1">The Sticker Stack</h3>
                     <p className="text-[10px] text-gray-400">Hover to expand layers</p>

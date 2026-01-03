@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Block } from './Block';
 import { HeadingL, Lead, Label } from './Typography';
 import { BlobInput } from './BlobInput';
-import { RippleButton } from './RippleButton';
+
 
 interface CtaBlockProps {
   badge?: string;
@@ -46,9 +46,9 @@ export const CtaBlock: React.FC<CtaBlockProps> = ({
                     containerClassName="shadow-none"
                 />
             </div>
-            <RippleButton className="w-full sm:w-auto px-8 py-4 bg-black text-white rounded-[1.2rem] font-bold text-sm shadow-xl hover:scale-105 active:scale-95 transition-all">
+            <button className="w-full sm:w-auto px-8 py-4 bg-black text-white rounded-[1.2rem] font-bold text-sm shadow-xl hover:scale-105 active:scale-95 transition-all">
                 {buttonText}
-            </RippleButton>
+            </button>
         </div>
 
         <div className="flex items-center justify-center gap-3 bg-gray-100/50 p-2 pr-6 rounded-full border border-gray-100">

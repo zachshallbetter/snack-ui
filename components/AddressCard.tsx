@@ -1,6 +1,6 @@
 import React from 'react';
 import { Block } from './Block';
-import { RippleButton } from './RippleButton';
+
 import { HeadingXS, Caption } from './Typography';
 
 interface AddressCardProps {
@@ -39,9 +39,9 @@ export const AddressCard: React.FC<AddressCardProps> = ({
                         {isDefault && <span className="text-[8px] font-bold bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded uppercase tracking-wider">Default</span>}
                     </div>
                     {onEdit && (
-                        <RippleButton onClick={onEdit} className="w-6 h-6 rounded-full bg-white hover:bg-gray-50 text-gray-300 hover:text-gray-900 border border-gray-100 flex items-center justify-center">
+                        <button onClick={onEdit} className="w-6 h-6 rounded-full bg-white hover:bg-gray-50 text-gray-300 hover:text-gray-900 border border-gray-100 flex items-center justify-center">
                             <i className="fas fa-pencil-alt text-[10px]"></i>
-                        </RippleButton>
+                        </button>
                     )}
                 </div>
                 <Caption className="pr-4">{address}</Caption>

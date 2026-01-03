@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleGuideHeader } from './StyleGuideHeader';
 import { Block } from '../Block';
-import { RippleButton } from '../RippleButton';
+
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
 
 export const SectionBranding: React.FC = () => (
@@ -21,12 +21,12 @@ export const SectionBranding: React.FC = () => (
                 <div className="relative z-10 flex flex-col items-center gap-6">
                     <div className="relative group/logo cursor-pointer">
                         <div className="absolute inset-0 bg-pink-300 rounded-[2rem] blur-xl opacity-20 group-hover/logo:opacity-40 transition-opacity duration-500 animate-pulse"></div>
-                        <RippleButton 
-                            noBlobClass
+                        <button 
+                           
                             className="w-32 h-32 bg-[var(--primary)] rounded-[2rem] flex items-center justify-center text-white text-6xl shadow-[0_20px_50px_-12px_rgba(255,71,133,0.4)] border-0 border-transparent ring-0 outline-none hover:scale-110 hover:rotate-6 active:scale-95 active:rotate-0 transition-all duration-500 ease-out transform-gpu backface-hidden"
                         >
                             <i className="fas fa-cookie-bite"></i>
-                        </RippleButton>
+                        </button>
                     </div>
                     <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest bg-white/50 px-2 py-1 rounded backdrop-blur-sm">Hover for Motion</span>
                 </div>

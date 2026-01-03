@@ -29,7 +29,7 @@ export const SectionColors: React.FC = () => {
         <div>
             <SubsectionHeader title="Color Alchemy Lab" icon="fa-flask" />
             
-            <div className="bg-white rounded-[3rem] p-8 border border-gray-100 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.1)] relative overflow-hidden mb-8 min-h-[400px] flex flex-col">
+            <div className="bg-white rounded-[var(--radius-2xl)] p-8 border border-gray-100 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.1)] relative overflow-hidden mb-8 min-h-[400px] flex flex-col">
                  <TextureOverlay type="dots" opacity={0.1} />
 
                  {/* Controls */}

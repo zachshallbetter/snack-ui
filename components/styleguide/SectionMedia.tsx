@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { StyleGuideHeader } from './StyleGuideHeader';
 import { TextureOverlay } from '../TextureOverlay';
 import { SubsectionHeader, UsageRule } from './StyleGuideUtils';
-import { RippleButton } from '../RippleButton';
+
 import { LabelBadge } from '../LabelBadge';
 
 export const SectionMedia: React.FC = () => {
@@ -31,8 +31,8 @@ export const SectionMedia: React.FC = () => {
              </div>
         </div>
         
-        <div className="flex justify-center bg-gray-50 p-8 rounded-[3rem] border border-gray-100 min-h-[500px] items-center transition-all duration-500">
-            <div className={`w-full bg-black rounded-[2.5rem] relative shadow-2xl group cursor-pointer border-4 border-white outline outline-1 outline-gray-200 overflow-hidden transition-all duration-500 ${aspectClass}`}>
+        <div className="flex justify-center bg-gray-50 p-8 rounded-[var(--radius-2xl)] border border-gray-100 min-h-[500px] items-center transition-all duration-500">
+            <div className={`w-full bg-black rounded-[var(--radius-xl)] relative shadow-2xl group cursor-pointer border-4 border-white outline outline-1 outline-gray-200 overflow-hidden transition-all duration-500 ${aspectClass}`}>
                 
                 {/* Overlay Layer */}
                 <div className={`absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10 flex flex-col justify-end p-8 transition-opacity duration-500 ${showOverlay ? 'opacity-100' : 'opacity-0'}`}>

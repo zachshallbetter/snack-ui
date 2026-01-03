@@ -7,6 +7,24 @@ export interface ActionButtonProps extends Omit<IconButtonProps, 'icon' | 'varia
   action: ActionType;
 }
 
+/**
+ * ActionButton component - Pre-configured icon buttons for common actions.
+ * Provides consistent icons and hover colors for standard actions.
+ * Built on top of IconButton.
+ * 
+ * @example
+ * ```tsx
+ * // Delete action
+ * <ActionButton action="delete" onClick={handleDelete} />
+ * 
+ * // Edit action
+ * <ActionButton action="edit" size="lg" />
+ * 
+ * // Close action
+ * <ActionButton action="close" onClick={handleClose} />
+ * ```
+ */
+
 const actionConfig: Record<ActionType, { icon: string; variant: IconButtonProps['variant'] }> = {
   info: { icon: 'fa-info', variant: 'default' },
   delete: { icon: 'fa-trash-alt', variant: 'default' },

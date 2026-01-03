@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTilt } from '../hooks/useTilt';
 import { TextureOverlay } from './TextureOverlay';
 import { HeadingS, Label } from './Typography';
-import { RippleButton } from './RippleButton';
+
 
 export interface BundleItem {
   id: string;
@@ -95,7 +95,7 @@ export const StickerBundle: React.FC<StickerBundleProps> = ({
                         <div
                             key={item.id}
                             className={`
-                                absolute inset-0 rounded-[2.5rem] border border-black/5 shadow-md
+                                absolute inset-0 rounded-[var(--radius-xl)] border border-black/5 shadow-md
                                 flex items-center justify-center text-6xl select-none
                                 transition-all duration-500 cubic-bezier(0.23, 1, 0.32, 1)
                                 ${item.color}
@@ -151,12 +151,12 @@ export const StickerBundle: React.FC<StickerBundleProps> = ({
                     <span className="text-[var(--primary)]">{price}</span>
                 </div>
             </div>
-            <RippleButton 
+            <button 
                 onClick={(e) => { e.stopPropagation(); onAddToCart?.(); }}
                 className="w-12 h-12 rounded-2xl bg-gray-900 text-white flex items-center justify-center shadow-lg hover:scale-105 hover:bg-[var(--primary)] transition-all"
             >
                 <i className="fas fa-plus"></i>
-            </RippleButton>
+            </button>
         </div>
 
         {/* Global Styles for the Card Transforms */}

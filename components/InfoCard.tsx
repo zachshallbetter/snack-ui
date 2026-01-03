@@ -1,4 +1,5 @@
 import React from 'react';
+import { Surface } from './ui/Surface';
 
 export interface InfoCardProps {
   title?: string;
@@ -16,7 +17,12 @@ export const InfoCard: React.FC<InfoCardProps> = ({
   contentClassName = '',
 }) => {
   return (
-    <div data-component="info-card" className={`bg-white border border-gray-100 rounded-3xl p-6 shadow-sm ${className}`}>
+    <Surface
+      variant="default"
+      shadow="1"
+      padding="p-6"
+      className={className}
+    >
       {title && (
         <div className={`flex items-center justify-between mb-4 border-b border-gray-50 pb-2 ${headerClassName}`}>
           <span className="text-[10px] font-black uppercase text-gray-400">{title}</span>
@@ -25,7 +31,7 @@ export const InfoCard: React.FC<InfoCardProps> = ({
       <div className={contentClassName}>
         {children}
       </div>
-    </div>
+    </Surface>
   );
 };
 

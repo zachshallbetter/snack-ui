@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { RippleButton } from './RippleButton';
+import { IconButton } from './IconButton';
 
 interface QuantityStepperProps {
   value: number;
@@ -71,13 +71,15 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
     `}</style>
     
     <div data-component="quantity-stepper" className={`flex items-center gap-1 bg-gray-50 rounded-xl border border-gray-100 ${s.container} ${className}`}>
-      <RippleButton 
+      <IconButton
+        icon="fa-minus"
+        size="sm"
+        variant="default"
         onClick={handleDecrease}
         disabled={value <= min}
-        className={`${s.btn} rounded-lg bg-white text-gray-400 hover:text-gray-900 hover:bg-white border border-transparent shadow-sm hover:shadow-md flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-90 hover:scale-105`}
-      >
-        <i className={`fas fa-minus ${s.icon}`}></i>
-      </RippleButton>
+        className={`${s.btn} rounded-lg bg-white text-gray-400 hover:text-gray-900 hover:bg-white border border-transparent shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed active:scale-90`}
+        ariaLabel="Decrease quantity"
+      />
       
       <div className={`${s.text} h-full relative overflow-hidden flex items-center justify-center`}>
           <span key={value} className={`font-black text-gray-900 select-none block ${animClass}`}>
@@ -85,13 +87,15 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
           </span>
       </div>
       
-      <RippleButton 
+      <IconButton
+        icon="fa-plus"
+        size="sm"
+        variant="default"
         onClick={handleIncrease}
         disabled={value >= max}
-        className={`${s.btn} rounded-lg bg-white text-gray-400 hover:text-gray-900 hover:bg-white border border-transparent shadow-sm hover:shadow-md flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-90 hover:scale-105`}
-      >
-        <i className={`fas fa-plus ${s.icon}`}></i>
-      </RippleButton>
+        className={`${s.btn} rounded-lg bg-white text-gray-400 hover:text-gray-900 hover:bg-white border border-transparent shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed active:scale-90`}
+        ariaLabel="Increase quantity"
+      />
     </div>
     </>
   );

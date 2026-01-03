@@ -1,7 +1,6 @@
 import React from 'react';
-import { RippleButton, RippleButtonProps } from './RippleButton';
 
-export interface ToggleButtonProps extends Omit<RippleButtonProps, 'children'> {
+export interface ToggleButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
   isActive?: boolean;
   activeVariant?: 'primary' | 'success' | 'info' | 'warning' | 'error';
@@ -23,13 +22,14 @@ const activeVariantClasses = {
 };
 
 export const ToggleButton = React.forwardRef<HTMLButtonElement, ToggleButtonProps>(
-  ({ isActive = false, activeVariant = 'info', size = 'md', className = '', children, ...props }, ref) => {
+  ({ isActive = false, activeVariant = 'info', size = 'md', className = '', children, type = 'button', ...props }, ref) => {
     return (
-      <RippleButton
+      <button
         ref={ref}
+        type={type}
         data-component="toggle-button"
         className={`
-          rounded-full font-bold uppercase tracking-widest transition-all border
+          rounded-full font-bold uppercase tracking-widest transition-colors border cursor-pointer
           ${sizeClasses[size]}
           ${isActive 
             ? activeVariantClasses[activeVariant]
@@ -40,7 +40,7 @@ export const ToggleButton = React.forwardRef<HTMLButtonElement, ToggleButtonProp
         {...props}
       >
         {children}
-      </RippleButton>
+      </button>
     );
   }
 );

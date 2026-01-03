@@ -30,7 +30,7 @@ export const SectionBundles: React.FC = () => {
             <div className="space-y-16">
                 <div>
                     <SubsectionHeader title="Interactive Stack" icon="fa-layer-group" />
-                    <div className="bg-gray-50 rounded-[3rem] p-12 border border-gray-100 flex justify-center items-center min-h-[500px] relative overflow-hidden">
+                    <div className="bg-gray-50 rounded-[var(--radius-2xl)] p-12 border border-gray-100 flex justify-center items-center min-h-[500px] relative overflow-hidden">
                         <TextureOverlay type="dots" opacity={0.1} />
                         
                         <div className="w-64 relative z-10">
@@ -49,7 +49,7 @@ export const SectionBundles: React.FC = () => {
             <div className="space-y-12">
                 <div>
                     <SubsectionHeader title="Compact Variations" />
-                    <div className="bg-white border border-gray-100 rounded-[2.5rem] p-8 shadow-sm flex flex-col items-center justify-center mb-8">
+                    <div className="bg-white border border-gray-100 rounded-[var(--radius-xl)] p-8 shadow-sm flex flex-col items-center justify-center mb-8">
                         <div className="w-48">
                             <StickerBundle 
                                 title="Tutti Frutti" 

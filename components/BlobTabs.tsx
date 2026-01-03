@@ -1,10 +1,10 @@
-import React, { useRef, useMemo, createRef } from 'react';
+import React, { useRef, useMemo, createRef, memo, useCallback } from 'react';
 import { useBlobAnimation } from '../hooks/useBlobAnimation';
-import { RippleButton } from './RippleButton';
 
 export interface BlobTabOption {
   id: string;
   label: string;
+  ariaLabel?: string;
 }
 
 interface BlobTabsProps {
@@ -13,14 +13,18 @@ interface BlobTabsProps {
   onChange: (value: any) => void;
   className?: string;
   blobColor?: string; // e.g. "bg-pink-500"
+  ariaLabel?: string;
+  orientation?: 'horizontal' | 'vertical';
 }
 
-export const BlobTabs: React.FC<BlobTabsProps> = ({
+export const BlobTabs: React.FC<BlobTabsProps> = memo(({
   options,
   value,
   onChange,
   className = '',
-  blobColor = 'bg-[var(--primary)]'
+  blobColor = 'bg-[var(--primary)]',
+  ariaLabel,
+  orientation = 'horizontal'
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -39,25 +43,56 @@ export const BlobTabs: React.FC<BlobTabsProps> = ({
   const uniqueId = React.useId().replace(/:/g, '');
   const filterId = `goo-tabs-${uniqueId}`;
 
-  // Keyboard Navigation
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  // Memoized change handler
+  const handleTabChange = useCallback((id: string) => {
+    onChange(id);
+    // Focus the newly selected tab for better keyboard navigation
+    optionRefs[id]?.current?.focus();
+  }, [onChange, optionRefs]);
+
+  // Enhanced Keyboard Navigation
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
       const currentIndex = options.findIndex(o => o.id === value);
       if (currentIndex === -1) return;
 
       let nextIndex = currentIndex;
-      if (e.key === 'ArrowRight') {
-          nextIndex = (currentIndex + 1) % options.length;
-          e.preventDefault();
-      } else if (e.key === 'ArrowLeft') {
-          nextIndex = (currentIndex - 1 + options.length) % options.length;
-          e.preventDefault();
+      const isHorizontal = orientation === 'horizontal';
+      
+      if (isHorizontal) {
+          if (e.key === 'ArrowRight') {
+              nextIndex = (currentIndex + 1) % options.length;
+              e.preventDefault();
+          } else if (e.key === 'ArrowLeft') {
+              nextIndex = (currentIndex - 1 + options.length) % options.length;
+              e.preventDefault();
+          } else if (e.key === 'Home') {
+              nextIndex = 0;
+              e.preventDefault();
+          } else if (e.key === 'End') {
+              nextIndex = options.length - 1;
+              e.preventDefault();
+          }
+      } else {
+          if (e.key === 'ArrowDown') {
+              nextIndex = (currentIndex + 1) % options.length;
+              e.preventDefault();
+          } else if (e.key === 'ArrowUp') {
+              nextIndex = (currentIndex - 1 + options.length) % options.length;
+              e.preventDefault();
+          } else if (e.key === 'Home') {
+              nextIndex = 0;
+              e.preventDefault();
+          } else if (e.key === 'End') {
+              nextIndex = options.length - 1;
+              e.preventDefault();
+          }
       }
 
       if (nextIndex !== currentIndex) {
           const nextId = options[nextIndex].id;
-          onChange(nextId);
+          handleTabChange(nextId);
       }
-  };
+  }, [options, value, orientation, handleTabChange]);
 
   return (
     <div data-component="blob-tabs" className={`relative isolate ${className}`}>
@@ -74,8 +109,10 @@ export const BlobTabs: React.FC<BlobTabsProps> = ({
 
         <div 
             ref={containerRef}
-            className="relative flex items-center h-full p-1 z-0 gap-0 outline-none"
+            className={`relative flex items-center h-full p-1 z-0 gap-0 outline-none ${orientation === 'vertical' ? 'flex-col' : ''}`}
             role="tablist"
+            aria-label={ariaLabel || 'Tabs'}
+            aria-orientation={orientation}
             tabIndex={0}
             onKeyDown={handleKeyDown}
             style={{ transform: 'translate3d(0,0,0)' }} // Fix Safari clipping/rendering
@@ -137,24 +174,28 @@ export const BlobTabs: React.FC<BlobTabsProps> = ({
               This layer sits exactly on top but is not affected by the goo filter.
             */}
             {options.map((opt) => (
-                <RippleButton
+                <button
                     key={opt.id}
                     ref={optionRefs[opt.id]}
-                    onClick={() => onChange(opt.id)}
-                    rippleColor="rgba(255, 255, 255, 0.4)"
-                    noBlobClass
-                    tabIndex={-1} // Handled by container arrow keys
+                    onClick={() => handleTabChange(opt.id)}
+                    tabIndex={value === opt.id ? 0 : -1} // Only active tab is focusable
                     className={`
-                        relative z-10 px-4 md:px-6 h-full rounded-full text-[10px] font-black uppercase tracking-[0.15em] transition-colors duration-500 outline-none flex-1 md:flex-none whitespace-nowrap
+                        relative z-10 px-4 md:px-6 h-full rounded-full text-[10px] font-black uppercase tracking-[0.15em] transition-colors duration-500 outline-none flex-1 md:flex-none whitespace-nowrap cursor-pointer
+                        focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2
                         ${value === opt.id ? 'text-white' : 'text-gray-400 hover:text-gray-600'}
                     `}
                     role="tab"
                     aria-selected={value === opt.id}
+                    aria-controls={`tabpanel-${opt.id}`}
+                    aria-label={opt.ariaLabel || opt.label}
+                    id={`tab-${opt.id}`}
                 >
                     {opt.label}
-                </RippleButton>
+                </button>
             ))}
         </div>
     </div>
   );
-};
+});
+
+BlobTabs.displayName = 'BlobTabs';

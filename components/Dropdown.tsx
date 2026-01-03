@@ -1,6 +1,9 @@
-import React, { useState, useRef, useEffect, KeyboardEvent } from 'react';
-import { TextureOverlay } from './TextureOverlay';
-import { RippleButton } from './RippleButton';
+import React, { useState, useRef, memo, useCallback, useMemo } from 'react';
+import { Surface } from './ui/Surface';
+import { useClickOutside } from '../hooks/useClickOutside';
+import { useKeyboardNavigation } from '../hooks/useKeyboardNavigation';
+import { useEscapeKey } from '../hooks/useEscapeKey';
+import { focusFirst } from '../utils/focus';
 
 interface DropdownProps {
   trigger: React.ReactNode;
@@ -11,7 +14,7 @@ interface DropdownProps {
   onOpenChange?: (isOpen: boolean) => void;
 }
 
-export const Dropdown: React.FC<DropdownProps> = ({ 
+export const Dropdown: React.FC<DropdownProps> = memo(({ 
   trigger, 
   children, 
   align = 'right',
@@ -26,121 +29,112 @@ export const Dropdown: React.FC<DropdownProps> = ({
   const isControlled = controlledIsOpen !== undefined;
   const isOpen = isControlled ? controlledIsOpen : internalIsOpen;
 
-  const toggle = (e: React.MouseEvent) => {
+  const toggle = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     const newState = !isOpen;
     if (!isControlled) setInternalIsOpen(newState);
     onOpenChange?.(newState);
-  };
+  }, [isOpen, isControlled, onOpenChange]);
 
-  const close = () => {
+  const close = useCallback(() => {
     if (!isControlled) setInternalIsOpen(false);
     onOpenChange?.(false);
-  };
+  }, [isControlled, onOpenChange]);
 
-  // Click Outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        close();
-      }
-    };
-
+  // Click outside handler
+  useClickOutside(dropdownRef, () => {
     if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
+      close();
     }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
+  });
+
+  // Focus management when opening
+  React.useEffect(() => {
+    if (isOpen && menuRef.current) {
+      focusFirst(menuRef.current, 50);
+    }
   }, [isOpen]);
 
-  // Focus Management when opening
-  useEffect(() => {
-      if (isOpen && menuRef.current) {
-          // Find first focusable element
-          const firstFocusable = menuRef.current.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])') as HTMLElement;
-          if (firstFocusable) {
-              setTimeout(() => firstFocusable.focus(), 50); // Small delay for mount
-          }
-      }
-  }, [isOpen]);
+  // Keyboard navigation
+  const { handleKeyDown } = useKeyboardNavigation({
+    enabled: isOpen,
+    containerRef: menuRef,
+    orientation: 'vertical',
+    onEscape: close,
+  });
 
-  // Keyboard Navigation inside Menu
-  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-      if (!isOpen) return;
+  // Escape key handler
+  useEscapeKey({
+    enabled: isOpen,
+    onEscape: close,
+  });
 
-      if (e.key === 'Escape') {
-          e.preventDefault();
-          close();
-          // Return focus to trigger? ideally yes, but simplistic here.
-      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-          e.preventDefault();
-          const focusableItems = menuRef.current?.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-          if (!focusableItems) return;
-          
-          const itemsArray = Array.from(focusableItems) as HTMLElement[];
-          const currentIndex = itemsArray.indexOf(document.activeElement as HTMLElement);
-          
-          let nextIndex = 0;
-          if (e.key === 'ArrowDown') {
-              nextIndex = currentIndex < itemsArray.length - 1 ? currentIndex + 1 : 0;
-          } else {
-              nextIndex = currentIndex > 0 ? currentIndex - 1 : itemsArray.length - 1;
-          }
-          itemsArray[nextIndex]?.focus();
-      }
-  };
-
-  // Alignment Logic
-  let positionClass = '';
-  switch(align) {
-      case 'left': positionClass = 'left-0 top-full mt-2 origin-top-left'; break;
-      case 'center': positionClass = 'left-1/2 -translate-x-1/2 top-full mt-2 origin-top'; break;
-      case 'top-right': positionClass = 'bottom-full mb-4 right-0 origin-bottom-right'; break; // For bottom-dock usage
-      case 'right': default: positionClass = 'right-0 top-full mt-2 origin-top-right'; break;
-  }
+  // Alignment Logic - memoized
+  const positionClass = useMemo(() => {
+    switch(align) {
+      case 'left': return 'left-0 top-full mt-2 origin-top-left';
+      case 'center': return 'left-1/2 -translate-x-1/2 top-full mt-2 origin-top';
+      case 'top-right': return 'bottom-full mb-4 right-0 origin-bottom-right'; // For bottom-dock usage
+      case 'right': 
+      default: return 'right-0 top-full mt-2 origin-top-right';
+    }
+  }, [align]);
 
   return (
-    <div data-component="dropdown" className={`relative ${className}`} ref={dropdownRef} onKeyDown={handleKeyDown}>
+    <div data-component="dropdown" className={`relative ${className}`} ref={dropdownRef}>
       <div 
         onClick={toggle} 
         className="cursor-pointer"
         aria-haspopup="true"
         aria-expanded={isOpen}
+        aria-controls={isOpen ? 'dropdown-menu' : undefined}
         role="button"
         tabIndex={0}
-        onKeyDown={(e) => {
+        onKeyDown={useCallback((e: React.KeyboardEvent) => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 toggle(e as any);
+            } else if (e.key === 'ArrowDown' && !isOpen) {
+                e.preventDefault();
+                toggle(e as any);
             }
-        }}
+        }, [toggle, isOpen])}
       >
         {trigger}
       </div>
 
       {isOpen && (
-        <div 
-            ref={menuRef}
-            data-component="dropdown-menu"
-            role="menu"
-            aria-orientation="vertical"
-            className={`
-                absolute z-50 min-w-[240px] bg-white/95 backdrop-blur-xl rounded-[2rem] p-3
-                border border-gray-100 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.15)]
-                animate-fadeInUp overflow-hidden outline-none
-                ${positionClass}
-            `}
+        <Surface
+          ref={menuRef}
+          variant="default"
+          shadow="2"
+          texture="grain"
+          textureOpacity={0.03}
+          background="bg-white/95 backdrop-blur-xl"
+          className={`
+            absolute z-[var(--z-dropdown)] min-w-[240px] p-[var(--space-sm)]
+            animate-fadeInUp overflow-hidden outline-none
+            ${positionClass}
+          `}
+          padding="p-[var(--space-sm)]"
+          onKeyDown={handleKeyDown}
         >
-            <TextureOverlay type="grain" opacity={0.03} />
-            <div className="relative z-10 flex flex-col gap-1">
-                {children}
-            </div>
-        </div>
+          <div 
+            id="dropdown-menu"
+            className="flex flex-col gap-[var(--space-xs)]" 
+            role="menu" 
+            aria-orientation="vertical"
+            aria-labelledby="dropdown-trigger"
+          >
+            {children}
+          </div>
+        </Surface>
       )}
     </div>
   );
-};
+});
+
+Dropdown.displayName = 'Dropdown';
 
 interface DropdownItemProps {
   icon?: string;
@@ -151,7 +145,7 @@ interface DropdownItemProps {
   bgClass?: string;
 }
 
-export const DropdownItem: React.FC<DropdownItemProps> = ({ 
+export const DropdownItem: React.FC<DropdownItemProps> = memo(({ 
   icon, 
   label, 
   onClick, 
@@ -159,13 +153,15 @@ export const DropdownItem: React.FC<DropdownItemProps> = ({
   colorClass = 'text-gray-500', 
   bgClass = '' 
 }) => (
-    <RippleButton 
+    <button
       onClick={onClick}
       role="menuitem"
-      className={`w-full px-4 py-3 text-left text-[10px] font-black transition-all uppercase tracking-widest flex items-center gap-4 rounded-xl blob-btn focus:ring-2 focus:ring-pink-200 focus:outline-none
+      className={`w-full px-[var(--space-md)] py-[var(--space-sm)] text-left text-[10px] font-black transition-colors uppercase tracking-widest flex items-center gap-[var(--space-md)] rounded-xl focus:ring-2 focus:ring-pink-200 focus:outline-none cursor-pointer
           ${isActive ? bgClass : 'hover:bg-gray-50'} ${isActive ? 'text-white' : colorClass}`}
     >
        {icon && <i className={`fas ${icon} text-sm w-4 text-center`}></i>}
        <span className="mt-0.5">{label}</span>
-    </RippleButton>
-);
+    </button>
+));
+
+DropdownItem.displayName = 'DropdownItem';

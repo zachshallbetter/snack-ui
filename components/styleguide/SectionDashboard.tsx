@@ -21,7 +21,7 @@ export const SectionDashboard: React.FC = () => {
                 <div>
                     <SubsectionHeader title="Data Visualization" icon="fa-chart-bar" />
                     
-                    <div className="bg-gray-50 rounded-[2.5rem] p-8 border border-gray-100 shadow-sm mb-8">
+                    <div className="bg-gray-50 rounded-[var(--radius-xl)] p-8 border border-gray-100 shadow-sm mb-8">
                         <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100">
                             <BarChart 
                                 data={chartData} 
@@ -63,7 +63,7 @@ export const SectionDashboard: React.FC = () => {
             <div>
                 <SubsectionHeader title="Complex Configuration" icon="fa-cogs" />
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-16 items-start">
-                    <div className="bg-gray-50 rounded-[3rem] p-4 md:p-8 border border-gray-100">
+                    <div className="bg-gray-50 rounded-[var(--radius-2xl)] p-4 md:p-8 border border-gray-100">
                         <SettingsPanel />
                     </div>
                     
@@ -84,7 +84,7 @@ export const SectionDashboard: React.FC = () => {
             {/* ROW 3: MARKETING */}
             <div>
                 <SubsectionHeader title="Hero & CTA" icon="fa-bullhorn" />
-                <div className="bg-white rounded-[3rem] border border-gray-100 overflow-hidden shadow-lg mb-8">
+                <div className="bg-white rounded-[var(--radius-2xl)] border border-gray-100 overflow-hidden shadow-lg mb-8">
                     <CtaBlock />
                 </div>
             </div>

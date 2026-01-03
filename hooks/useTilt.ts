@@ -1,11 +1,35 @@
 import React, { useState, useCallback, useRef, RefObject } from 'react';
 
-interface TiltConfig {
+export interface TiltConfig {
   maxRotation?: number;
   scaleOnHover?: number;
   perspective?: number;
 }
 
+/**
+ * useTilt hook - Provides 3D tilt effect for interactive elements.
+ * Uses requestAnimationFrame for smooth performance and CSS custom properties for glare effects.
+ * 
+ * @param config - Configuration object for tilt behavior
+ * @param config.maxRotation - Maximum rotation angle in degrees (default: 5)
+ * @param config.scaleOnHover - Scale factor when hovering (default: 1.02)
+ * @param config.perspective - CSS perspective value (default: 1000px)
+ * 
+ * @returns Object containing refs and event handlers for tilt effect
+ * 
+ * @example
+ * ```tsx
+ * const { containerRef, rotateRef, glareRef, handleMouseMove, handleMouseEnter, handleMouseLeave } = useTilt({
+ *   maxRotation: 10,
+ *   scaleOnHover: 1.05
+ * });
+ * 
+ * <div ref={containerRef} onMouseMove={handleMouseMove} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+ *   <div ref={rotateRef}>Content</div>
+ *   <div ref={glareRef}>Glare overlay</div>
+ * </div>
+ * ```
+ */
 export const useTilt = (config: TiltConfig = {}) => {
   const { maxRotation = 5, scaleOnHover = 1.02 } = config;
   

@@ -4,7 +4,7 @@ import { StyleGuideHeader } from './StyleGuideHeader';
 import { TypeRow, SubsectionHeader, UsageRule } from './StyleGuideUtils';
 import { Display, HeadingL, HeadingM, HeadingS, HeadingXS, Lead, Body, BodyStrong, Small, Caption, Label, Mono, Link, List, Blockquote } from '../Typography';
 import { TextureOverlay } from '../TextureOverlay';
-import { BlobSegmentedControl } from '../BlobSegmentedControl';
+import { ToggleGroup } from '../ToggleGroup';
 import { ManifestoBlock } from '../ManifestoBlock';
 import { AtomicAnatomyBlock } from '../AtomicAnatomyBlock';
 import { IconContainer } from '../IconContainer';
@@ -138,6 +138,61 @@ export const SectionTypography: React.FC = () => {
     {/* 3. RICH CONTENT PRIMITIVES */}
     <div className="mb-24">
         <SubsectionHeader title="Rich Content Primitives" icon="fa-newspaper" />
+        
+        {/* Link, Blockquote, List Examples */}
+        <div className="mb-12">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                <div className="bg-gray-50 p-6 rounded-[2rem] border border-gray-100">
+                    <HeadingS className="mb-3">Link</HeadingS>
+                    <Body className="text-sm text-gray-600 mb-4">
+                        Use links for navigation and interactive text. They feature a pink underline that transitions to the primary color on hover.
+                    </Body>
+                    <div className="space-y-2">
+                        <div>
+                            <Body>
+                                Visit our <Link href="#">shop</Link> to browse the collection.
+                            </Body>
+                        </div>
+                        <div>
+                            <Body>
+                                Learn more about <Link href="#">custom orders</Link> and pricing.
+                            </Body>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="bg-gray-50 p-6 rounded-[2rem] border border-gray-100">
+                    <HeadingS className="mb-3">Blockquote</HeadingS>
+                    <Body className="text-sm text-gray-600 mb-4">
+                        Use blockquotes for testimonials, quotes, or highlighted content. Features a pink left border and subtle background.
+                    </Body>
+                    <Blockquote>
+                        "These stickers are absolutely incredible. The quality is unmatched and they stick perfectly to any surface."
+                    </Blockquote>
+                </div>
+
+                <div className="bg-gray-50 p-6 rounded-[2rem] border border-gray-100">
+                    <HeadingS className="mb-3">List</HeadingS>
+                    <Body className="text-sm text-gray-600 mb-4">
+                        Lists use pink markers and maintain comfortable spacing. Supports both ordered and unordered variants.
+                    </Body>
+                    <div className="space-y-4">
+                        <List>
+                            <li>Die-cut precision</li>
+                            <li>Waterproof vinyl</li>
+                            <li>UV resistant</li>
+                        </List>
+                        <List ordered>
+                            <li>Choose your design</li>
+                            <li>Select quantity</li>
+                            <li>Place your order</li>
+                        </List>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {/* Complex Examples */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-stretch">
             <ManifestoBlock className="h-full" />
             <AtomicAnatomyBlock />
@@ -148,10 +203,10 @@ export const SectionTypography: React.FC = () => {
     <div>
         <SubsectionHeader title="The Type Kitchen" icon="fa-blender" />
         
-        <div className="bg-gray-900 text-white rounded-[3rem] p-2 border border-gray-800 shadow-2xl relative overflow-hidden flex flex-col group">
+        <div className="bg-gray-900 text-white rounded-[var(--radius-2xl)] p-2 border border-gray-800 shadow-2xl relative overflow-hidden flex flex-col group">
             
             {/* Canvas */}
-            <div className="relative h-[400px] flex items-center justify-center overflow-hidden bg-gray-900 rounded-[2.5rem]">
+            <div className="relative h-[400px] flex items-center justify-center overflow-hidden bg-gray-900 rounded-[var(--radius-xl)]">
                 <TextureOverlay type="grid" opacity={0.1} />
                 
                 {/* Measuring Lines (Decoration) */}
@@ -227,17 +282,22 @@ export const SectionTypography: React.FC = () => {
                 {/* Mode Toggle */}
                 <div className="w-full md:w-auto">
                     <label className="text-[9px] font-bold text-gray-500 uppercase tracking-widest mb-2 block">Render Mode</label>
-                    <BlobSegmentedControl 
-                        options={[
-                            { label: 'Fill', value: 'normal' },
-                            { label: 'Outline', value: 'outline' },
-                            { label: 'Glow', value: 'glow' }
-                        ]}
-                        value={kitchenMode}
-                        onChange={setKitchenMode}
-                        hideSideBar
-                        className="w-full"
-                    />
+                    <div className="[&>div>div]:bg-gray-800/80 [&>div>div]:border-gray-700">
+                        <ToggleGroup 
+                            options={[
+                                { label: 'Fill', value: 'normal' },
+                                { label: 'Outline', value: 'outline' },
+                                { label: 'Glow', value: 'glow' }
+                            ]}
+                            value={kitchenMode}
+                            onChange={setKitchenMode}
+                            variant="dark"
+                            blobColor="bg-gray-700"
+                            blobStyle="advanced"
+                            hideSideBar
+                            className="w-full"
+                        />
+                    </div>
                 </div>
             </div>
         </div>
@@ -245,24 +305,34 @@ export const SectionTypography: React.FC = () => {
         {/* Typography Token Reference */}
         <div className="mt-16">
             <div className="bg-[var(--overlay)] p-6 rounded-[2rem] border border-gray-200">
-                <h4 className="font-bold text-gray-900 text-[10px] uppercase tracking-wider mb-4 flex items-center gap-2">
+                <h4 className="font-bold text-gray-900 text-[10px] uppercase tracking-wider mb-6 flex items-center gap-2">
                     <i className="fas fa-code text-gray-400"></i>
-                    Typography Tokens
+                    Typography Scale Reference
                 </h4>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     {[
-                        { name: '--text-xs', value: '0.5625rem (9px)' },
-                        { name: '--text-sm', value: '0.625rem (10px)' },
-                        { name: '--text-base', value: '0.875rem (14px)' },
-                        { name: '--text-lg', value: '1rem (16px)' },
-                        { name: '--text-xl', value: '1.5rem (24px)' },
-                        { name: '--text-2xl', value: '2.25rem (36px)' },
-                        { name: '--text-3xl', value: '3rem (48px)' },
-                        { name: '--text-4xl', value: '3.75rem (60px)' },
+                        { component: 'Display', size: 'text-5xl/7xl', rem: '3rem / 4.5rem', px: '48px / 72px', weight: '900', tracking: '-0.025em' },
+                        { component: 'HeadingL', size: 'text-3xl/4xl', rem: '1.875rem / 2.25rem', px: '30px / 36px', weight: '900', tracking: '-0.025em' },
+                        { component: 'HeadingM', size: 'text-2xl', rem: '1.5rem', px: '24px', weight: '900', tracking: '-0.025em' },
+                        { component: 'HeadingS', size: 'text-lg/xl', rem: '1.125rem / 1.25rem', px: '18px / 20px', weight: '900', tracking: '-0.015em' },
+                        { component: 'HeadingXS', size: 'text-sm/base', rem: '0.875rem / 1rem', px: '14px / 16px', weight: '900', tracking: 'wide' },
+                        { component: 'Lead', size: 'text-lg/xl', rem: '1.125rem / 1.25rem', px: '18px / 20px', weight: '500', tracking: 'normal' },
+                        { component: 'Body', size: 'text-base', rem: '1rem', px: '16px', weight: '400', tracking: 'normal' },
+                        { component: 'BodyStrong', size: 'text-base', rem: '1rem', px: '16px', weight: '700', tracking: 'normal' },
+                        { component: 'Small', size: 'text-sm', rem: '0.875rem', px: '14px', weight: '400', tracking: 'normal' },
+                        { component: 'Caption', size: 'text-xs', rem: '0.75rem', px: '12px', weight: '500', tracking: 'normal' },
+                        { component: 'Label', size: 'text-[10px]', rem: '0.625rem', px: '10px', weight: '700', tracking: '0.15em' },
+                        { component: 'Mono', size: 'text-[11px]', rem: '0.6875rem', px: '11px', weight: '500', tracking: 'normal' },
                     ].map((token, i) => (
-                        <div key={i} className="bg-[var(--surface)] p-3 rounded-xl border border-gray-200 flex items-center justify-between">
-                            <code className="font-mono text-[9px] text-gray-600">{token.name}</code>
-                            <span className="text-[9px] text-gray-400 ml-2">{token.value}</span>
+                        <div key={i} className="bg-[var(--surface)] p-4 rounded-xl border border-gray-200">
+                            <div className="font-bold text-gray-900 text-[10px] mb-2">{token.component}</div>
+                            <div className="space-y-1 text-[9px] text-gray-600 font-mono">
+                                <div><span className="text-gray-400">Size:</span> {token.size}</div>
+                                <div><span className="text-gray-400">Rem:</span> {token.rem}</div>
+                                <div><span className="text-gray-400">Px:</span> {token.px}</div>
+                                <div><span className="text-gray-400">Weight:</span> {token.weight}</div>
+                                <div><span className="text-gray-400">Tracking:</span> {token.tracking}</div>
+                            </div>
                         </div>
                     ))}
                 </div>

@@ -7,6 +7,7 @@ import { SectionDepth } from '../components/styleguide/SectionDepth';
 import { SectionBadges } from '../components/styleguide/SectionBadges';
 import { SectionInteractive } from '../components/styleguide/SectionInteractive';
 import { SectionInputs } from '../components/styleguide/SectionInputs';
+import { SectionToggleGroup } from '../components/styleguide/SectionToggleGroup';
 import { SectionWidgets } from '../components/styleguide/SectionWidgets';
 import { SectionCards } from '../components/styleguide/SectionCards';
 import { SectionCollections } from '../components/styleguide/SectionCollections';
@@ -62,19 +63,20 @@ export const StyleGuidePage: React.FC = () => {
           </div>
 
           {/* COMPONENT SYSTEM */}
-          <div id="section-11" className="scroll-mt-24"><SectionWidgets /></div>
-          <div id="section-12" className="scroll-mt-24"><SectionCards /></div>
-          <div id="section-13" className="scroll-mt-24"><SectionCollections /></div>
-          <div id="section-14" className="scroll-mt-24"><SectionBundles /></div>
-          <div id="section-15" className="scroll-mt-24"><SectionCardStates /></div>
-          <div id="section-16" className="scroll-mt-24"><SectionModals /></div>
-          <div id="section-17" className="scroll-mt-24"><SectionLoading /></div>
-          <div id="section-18" className="scroll-mt-24"><SectionNavigation /></div>
-          <div id="section-19" className="scroll-mt-24"><SectionData /></div>
-          <div id="section-20" className="scroll-mt-24"><SectionToasts /></div>
-          <div id="section-21" className="scroll-mt-24"><SectionMedia /></div>
-          <div id="section-22" className="scroll-mt-24"><SectionLayout /></div>
-          <div id="section-23" className="scroll-mt-24"><SectionDashboard /></div>
+          <div id="section-11" className="scroll-mt-24"><SectionToggleGroup /></div>
+          <div id="section-12" className="scroll-mt-24"><SectionWidgets /></div>
+          <div id="section-13" className="scroll-mt-24"><SectionCards /></div>
+          <div id="section-14" className="scroll-mt-24"><SectionCollections /></div>
+          <div id="section-15" className="scroll-mt-24"><SectionBundles /></div>
+          <div id="section-16" className="scroll-mt-24"><SectionCardStates /></div>
+          <div id="section-17" className="scroll-mt-24"><SectionModals /></div>
+          <div id="section-18" className="scroll-mt-24"><SectionLoading /></div>
+          <div id="section-19" className="scroll-mt-24"><SectionNavigation /></div>
+          <div id="section-20" className="scroll-mt-24"><SectionData /></div>
+          <div id="section-21" className="scroll-mt-24"><SectionToasts /></div>
+          <div id="section-22" className="scroll-mt-24"><SectionMedia /></div>
+          <div id="section-23" className="scroll-mt-24"><SectionLayout /></div>
+          <div id="section-24" className="scroll-mt-24"><SectionDashboard /></div>
         </div>
       </div>
     </div>

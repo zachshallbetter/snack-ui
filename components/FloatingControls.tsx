@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, memo, useMemo, useCallback } from 'react';
 import { FloatingControlsProps, FilterMode } from '../types';
-import { RippleButton } from './RippleButton';
+import { IconButton } from './IconButton';
 import { Dropdown, DropdownItem } from './Dropdown';
 import { BlobTabs } from './BlobTabs';
-import { BlobSegmentedControl } from './BlobSegmentedControl';
+import { ToggleGroup } from './ToggleGroup';
 import { Badge } from './Badge';
 import { useMagnetic } from '../hooks/useMagnetic';
 
@@ -17,7 +17,7 @@ interface ExtendedFloatingControlsProps extends FloatingControlsProps {
  * FloatingControls component
  * The main navigation dock for the application.
  */
-export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = ({ 
+export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = memo(({ 
   onResetKey, 
   onClearPantry,
   onDeliveries,
@@ -51,13 +51,34 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = ({
       threshold: 200
   });
 
-  const triggerAction = (actionId: string, callback: () => void) => {
+  const triggerAction = useCallback((actionId: string, callback: () => void) => {
     setActiveAction(actionId);
     setTimeout(() => {
         callback();
         setActiveAction(null);
     }, 300);
-  };
+  }, []);
+
+  // Memoized event handlers
+  const handleSearchToggle = useCallback(() => {
+    setSearchOpen(prev => !prev);
+  }, []);
+
+  const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    onSearchChange(e.target.value);
+  }, [onSearchChange]);
+
+  const handleFilterChange = useCallback((val: string) => {
+    onSetFilter(val as FilterMode);
+  }, [onSetFilter]);
+
+  const handleCardShapeChange = useCallback((val: string) => {
+    onSetCardShape?.(val as any);
+  }, [onSetCardShape]);
+
+  const handlePinToggle = useCallback(() => {
+    setIsPinned(prev => !prev);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -75,46 +96,67 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = ({
     if (searchOpen && searchInputRef.current) searchInputRef.current.focus();
   }, [searchOpen]);
 
-  // STYLES
-  const PANEL_BASE = "bg-white border-glass shadow-[var(--shadow-glass)]";
-  const ICON_BTN_BASE = `w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-gray-400 transition-all duration-[var(--duration-slow)] ease-[var(--ease-out)] hover:text-[var(--primary)] hover:scale-105 active:scale-95`;
+  // STYLES - Memoized constants
+  const PANEL_BASE = useMemo(() => "bg-white border-glass shadow-[var(--shadow-glass)]", []);
+  const ICON_BTN_BASE = useMemo(() => `w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-gray-400 transition-all duration-[var(--duration-slow)] ease-[var(--ease-out)] hover:text-[var(--primary)] hover:scale-105 active:scale-95`, []);
   
-  // LAYOUT LOGIC
-  const isMobile = variant === 'mobile';
-  const isDesktop = variant === 'desktop';
-  const isResponsive = variant === 'responsive';
+  // LAYOUT LOGIC - Memoized
+  const layoutLogic = useMemo(() => {
+    const isMobile = variant === 'mobile';
+    const isDesktop = variant === 'desktop';
+    const isResponsive = variant === 'responsive';
+    return { isMobile, isDesktop, isResponsive };
+  }, [variant]);
 
-  const containerClasses = `
+  const { isMobile, isDesktop, isResponsive } = layoutLogic;
+
+  const containerClasses = useMemo(() => `
     z-50 pointer-events-auto font-sans
     ${isPinned ? 'absolute' : 'fixed'} 
     transition-all duration-[var(--duration-slower)] ease-[var(--ease-out)]
     ${isMobile ? 'bottom-0 left-0 right-0 p-4 pb-[env(safe-area-inset-bottom,20px)] flex flex-row items-center justify-between gap-2 bg-gradient-to-t from-white/90 to-transparent' : ''}
     ${isDesktop ? 'top-6 right-6 w-auto flex flex-row items-center justify-end gap-4' : ''}
     ${isResponsive ? 'bottom-0 left-0 right-0 p-4 pb-[env(safe-area-inset-bottom,20px)] md:pb-0 md:p-0 md:left-auto md:right-6 md:bottom-auto md:top-6 md:w-auto flex flex-row items-center justify-between md:justify-end gap-2 md:gap-4 md:bg-none bg-gradient-to-t from-white/90 to-transparent md:from-transparent' : ''}
-  `;
+  `, [isPinned, isMobile, isDesktop, isResponsive]);
 
-  // Dynamic Class for Search Bar Expansion
-  const searchClasses = `
+  // Dynamic Class for Search Bar Expansion - Memoized
+  const searchClasses = useMemo(() => `
     relative h-10 md:h-12 transition-all duration-[var(--duration-slower)] ease-[var(--ease-spring)] 
     ${isSearchPressed ? 'scale-95' : ''}
     ${isMobile ? (searchOpen ? 'w-full flex-1' : 'w-10') : ''}
     ${isDesktop ? (searchOpen ? 'w-64' : 'w-12') : ''}
     ${isResponsive ? (searchOpen ? 'w-full md:w-64 flex-1' : 'w-10 md:w-12') : ''}
-  `;
+  `, [isSearchPressed, isMobile, isDesktop, isResponsive, searchOpen]);
 
-  // Visibility logic for filter container (hides on mobile when search is open)
-  const filterContainerClasses = `
+  // Visibility logic for filter container - Memoized
+  const filterContainerClasses = useMemo(() => `
     relative flex items-center h-10 md:h-12 ${PANEL_BASE} rounded-full select-none
     transition-all duration-[var(--duration-slow)] 
     ${isPressed ? 'scale-95' : ''}
     ${isMobile ? (searchOpen ? 'hidden' : 'flex flex-1 justify-center') : ''}
     ${isDesktop ? 'flex' : ''}
     ${isResponsive ? (searchOpen ? 'hidden md:flex' : 'flex') + ' flex-1 md:flex-none justify-center' : ''}
-  `;
+  `, [PANEL_BASE, isPressed, isMobile, isDesktop, isResponsive, searchOpen]);
 
-  // Magnetic only applies if not mobile (or responsive desktop mode)
-  const x = (isDesktop || (isResponsive && !isMobile)) ? magnetic.x : 0;
-  const y = (isDesktop || (isResponsive && !isMobile)) ? magnetic.y : 0;
+  // Magnetic only applies if not mobile (or responsive desktop mode) - Memoized
+  const magneticTransform = useMemo(() => {
+    const x = (isDesktop || (isResponsive && !isMobile)) ? magnetic.x : 0;
+    const y = (isDesktop || (isResponsive && !isMobile)) ? magnetic.y : 0;
+    return { x, y };
+  }, [magnetic.x, magnetic.y, isDesktop, isResponsive, isMobile]);
+
+  // Memoized options arrays
+  const filterOptions = useMemo(() => [
+    { id: 'all', label: 'All' },
+    { id: 'saved', label: 'Saved' },
+    { id: 'history', label: 'History' },
+  ], []);
+
+  const cardShapeOptions = useMemo(() => [
+    { value: 'portrait', label: <i className="fas fa-mobile-alt" title="Portrait" /> },
+    { value: 'square', label: <i className="fas fa-square" title="Square" /> },
+    { value: 'wide', label: <i className="fas fa-video" title="Wide" /> }
+  ], []);
 
   return (
     <div 
@@ -122,7 +164,7 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = ({
         data-component="floating-controls"
         className={containerClasses} 
         style={{
-            transform: `translate3d(${x}px, ${y}px, 0)`,
+            transform: `translate3d(${magneticTransform.x}px, ${magneticTransform.y}px, 0)`,
         }}
         role="navigation" 
         aria-label="Main Navigation"
@@ -137,21 +179,21 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = ({
          className={searchClasses}
       >
         <div className={`absolute left-0 top-0 bottom-0 ${PANEL_BASE} rounded-full flex items-center overflow-hidden bg-white ${searchOpen ? 'w-full pr-1' : 'w-full justify-center cursor-pointer hover:bg-gray-50'}`}>
-             <RippleButton 
-                onClick={() => setSearchOpen(!searchOpen)} 
-                className={`shrink-0 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center text-[var(--primary)] z-10 outline-none hover:scale-110 active:scale-90 transition-transform`}
-                noBlobClass
-                aria-label={searchOpen ? "Close Search" : "Open Search"}
+             <IconButton
+                icon={searchOpen && searchQuery ? 'fa-times' : 'fa-search'}
+                size="md"
+                variant="ghost"
+                onClick={handleSearchToggle}
+                className={`shrink-0 w-10 h-10 md:w-12 md:h-12 text-[var(--primary)] z-10 outline-none hover:scale-110 active:scale-90 transition-transform`}
+                ariaLabel={searchOpen ? "Close Search" : "Open Search"}
                 aria-expanded={searchOpen}
-            >
-                <i className={`fas ${searchOpen && searchQuery ? 'fa-times' : 'fa-search'} text-lg`}></i>
-            </RippleButton>
+            />
             
             <input 
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
+                onChange={handleSearchChange}
                 className={`bg-transparent outline-none text-sm font-bold text-gray-700 placeholder-gray-400 h-full w-full pr-4 transition-opacity duration-[var(--duration-slow)] ease-[var(--ease-out)] ${searchOpen ? 'opacity-100 delay-100' : 'opacity-0 w-0'}`}
                 placeholder="Search pantry..."
                 aria-hidden={!searchOpen}
@@ -168,13 +210,9 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = ({
         className={filterContainerClasses}
       >
         <BlobTabs 
-            options={[
-                { id: 'all', label: 'All' },
-                { id: 'saved', label: 'Saved' },
-                { id: 'history', label: 'History' },
-            ]}
+            options={filterOptions}
             value={filterMode}
-            onChange={(val) => onSetFilter(val as FilterMode)}
+            onChange={handleFilterChange}
             className="h-full w-full"
         />
       </div>
@@ -183,13 +221,14 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = ({
       <div className="flex items-center gap-2 md:gap-4 shrink-0">
           
           {/* Cart with Notification Badge */}
-          <RippleButton 
+          <IconButton
+            icon="fa-shopping-bag"
+            size="md"
+            variant="ghost"
             onClick={onOpenCart}
             className={`${ICON_BTN_BASE} ${PANEL_BASE} relative`}
-            aria-label={`Open Cart, ${cartCount} items`}
-            pressScale={0.85}
+            ariaLabel={`Open Cart, ${cartCount} items`}
           >
-            <i className="fas fa-shopping-bag text-lg"></i>
             {cartCount > 0 && (
                 <div className="absolute top-0 right-0 translate-x-1 -translate-y-1">
                     <Badge variant="notification" size="dot" className="border-2 border-white animate-bounce shadow-sm">
@@ -197,27 +236,27 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = ({
                     </Badge>
                 </div>
             )}
-          </RippleButton>
+          </IconButton>
 
           {/* Menu Dropdown */}
           <Dropdown
             align={isMobile ? "top-right" : "right"} 
             trigger={
-                <RippleButton className={`${ICON_BTN_BASE} ${PANEL_BASE} hover:bg-gray-50`} aria-label="Open Menu" pressScale={0.85}>
-                    <i className="fas fa-ellipsis-v text-lg"></i>
-                </RippleButton>
+                <IconButton
+                    icon="fa-ellipsis-v"
+                    size="md"
+                    variant="ghost"
+                    className={`${ICON_BTN_BASE} ${PANEL_BASE} hover:bg-gray-50`}
+                    ariaLabel="Open Menu"
+                />
             }
           >
                 <div className="p-3 pb-2 border-b border-gray-100 mb-2">
                     <span className="text-[9px] font-black uppercase tracking-widest text-gray-400 block mb-2 px-2">Card Shape</span>
-                    <BlobSegmentedControl
-                        options={[
-                            { value: 'portrait', label: <i className="fas fa-mobile-alt" title="Portrait" /> },
-                            { value: 'square', label: <i className="fas fa-square" title="Square" /> },
-                            { value: 'wide', label: <i className="fas fa-video" title="Wide" /> }
-                        ]}
+                    <ToggleGroup
+                        options={cardShapeOptions}
                         value={cardShape}
-                        onChange={(val) => onSetCardShape?.(val as any)}
+                        onChange={handleCardShapeChange}
                         hideSideBar
                         className="w-full"
                     />
@@ -243,7 +282,7 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = ({
                 <DropdownItem 
                     icon="fa-thumbtack"
                     label={isPinned ? 'PINNED' : 'PIN CONTROLS'}
-                    onClick={() => setIsPinned(!isPinned)}
+                    onClick={handlePinToggle}
                     isActive={isPinned}
                     bgClass="bg-pink-50"
                     colorClass="text-[var(--primary)]"
@@ -268,4 +307,6 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = ({
       </div>
     </div>
   );
-};
+});
+
+FloatingControls.displayName = 'FloatingControls';

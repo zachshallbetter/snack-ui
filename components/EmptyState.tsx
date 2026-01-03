@@ -1,6 +1,6 @@
 import React from 'react';
 import { HeadingM, Body } from './Typography';
-import { TextureOverlay } from './TextureOverlay';
+import { Surface } from './ui/Surface';
 
 interface EmptyStateProps {
   icon: string;
@@ -10,6 +10,20 @@ interface EmptyStateProps {
   action?: React.ReactNode;
 }
 
+/**
+ * EmptyState component - Displays an empty state with icon, title, and description.
+ * Uses Surface component for consistent styling and theme tokens.
+ * 
+ * @example
+ * ```tsx
+ * <EmptyState 
+ *   icon="fa-shopping-cart"
+ *   title="Your cart is empty"
+ *   description="Add some items to get started"
+ *   colorTheme="pink"
+ * />
+ * ```
+ */
 export const EmptyState: React.FC<EmptyStateProps> = ({
   icon,
   title,
@@ -17,28 +31,52 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   colorTheme = 'pink',
   action
 }) => {
+  // Theme styles using consistent color tokens
   const themeStyles = {
-    pink: 'bg-pink-50 text-pink-400',
-    orange: 'bg-orange-50 text-orange-400',
-    blue: 'bg-blue-50 text-blue-500',
-    purple: 'bg-violet-50 text-violet-500',
+    pink: {
+      bg: 'bg-pink-50',
+      text: 'text-pink-400',
+    },
+    orange: {
+      bg: 'bg-orange-50',
+      text: 'text-orange-400',
+    },
+    blue: {
+      bg: 'bg-blue-50',
+      text: 'text-blue-500',
+    },
+    purple: {
+      bg: 'bg-violet-50',
+      text: 'text-violet-500',
+    },
   };
 
+  const theme = themeStyles[colorTheme];
+
   return (
-    <div data-component="empty-state" className="flex flex-col items-center justify-center text-center py-20 px-4 animate-fadeInUp">
-        <div className={`w-32 h-32 rounded-[var(--radius-xl)] flex items-center justify-center text-5xl mb-8 relative overflow-hidden shadow-sm ${themeStyles[colorTheme]}`}>
-            <TextureOverlay type="dots" opacity={0.1} />
-            <i className={`fas ${icon}`}></i>
+    <div 
+      data-component="empty-state" 
+      className="flex flex-col items-center justify-center text-center py-20 px-4 animate-fadeInUp"
+    >
+      <Surface
+        variant="default"
+        texture="dots"
+        textureOpacity={0.1}
+        shadow="1"
+        className={`w-32 h-32 flex items-center justify-center text-5xl mb-8 ${theme.bg} ${theme.text}`}
+        padding="p-0"
+      >
+        <i className={`fas ${icon}`}></i>
+      </Surface>
+      
+      <HeadingM className="mb-2 text-gray-800">{title}</HeadingM>
+      <Body className="text-gray-400 max-w-xs mx-auto mb-8 text-sm">{description}</Body>
+      
+      {action && (
+        <div className="mt-2">
+          {action}
         </div>
-        
-        <HeadingM className="mb-2 text-gray-800">{title}</HeadingM>
-        <Body className="text-gray-400 max-w-xs mx-auto mb-8 text-sm">{description}</Body>
-        
-        {action && (
-            <div className="mt-2">
-                {action}
-            </div>
-        )}
+      )}
     </div>
   );
 };
