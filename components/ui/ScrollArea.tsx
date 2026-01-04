@@ -74,20 +74,33 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
     >
       <style>{`
         .scrollbar-visible::-webkit-scrollbar {
-          width: 8px;
-          height: 8px;
+          width: 10px;
+          height: 10px;
         }
         .scrollbar-visible::-webkit-scrollbar-track {
-          background: transparent;
+          background: rgba(0, 0, 0, 0.05);
           border-radius: var(--radius-full);
+          margin: 4px;
         }
         .scrollbar-visible::-webkit-scrollbar-thumb {
           background: rgba(0, 0, 0, 0.2);
           border-radius: var(--radius-full);
-          transition: background var(--duration-base) ease;
+          transition: background var(--duration-base) ease-[var(--ease-out)], width var(--duration-base) ease-[var(--ease-out)];
+          border: 2px solid transparent;
+          background-clip: padding-box;
         }
         .scrollbar-visible::-webkit-scrollbar-thumb:hover {
-          background: rgba(0, 0, 0, 0.3);
+          background: rgba(0, 0, 0, 0.35);
+          background-clip: padding-box;
+        }
+        .scrollbar-visible::-webkit-scrollbar-thumb:active {
+          background: rgba(0, 0, 0, 0.5);
+          background-clip: padding-box;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .scrollbar-visible::-webkit-scrollbar-thumb {
+            transition: none;
+          }
         }
         .scrollbar-hidden::-webkit-scrollbar {
           width: 0;

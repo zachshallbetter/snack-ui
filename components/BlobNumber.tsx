@@ -1,6 +1,7 @@
 import React from 'react';
 import { useVerticalMorph, MorphState } from '../hooks/useVerticalMorph';
 import { InputSideBar } from './InputSideBar';
+import { Input } from './ui/Input';
 
 interface BlobNumberProps extends React.InputHTMLAttributes<HTMLInputElement> {
   value: number | string;
@@ -55,19 +56,24 @@ export const BlobNumber: React.FC<BlobNumberProps> = ({
             {/* The Pink Filled Box */}
             <div className={`absolute inset-0 rounded-lg pointer-events-none transition-colors ${isError ? 'bg-red-100' : isSuccess ? 'bg-emerald-100' : 'bg-pink-100'}`}></div>
             
-            <input
+            {/* Use Input primitive for base input functionality, with custom styling for blob number */}
+            <Input
                 type="number"
                 value={value}
                 onChange={onChange}
                 min={min}
                 max={max}
+                variant={validationStatus === 'error' ? 'error' : validationStatus === 'success' ? 'success' : 'default'}
+                size="sm"
                 className={`
-                    relative z-10 w-12 h-10 text-center bg-transparent outline-none
+                    relative z-10 w-12 h-10 text-center bg-transparent
                     font-black text-sm no-spinner
                     ${isError ? 'text-red-900' : isSuccess ? 'text-emerald-900' : 'text-pink-900'}
                     ${className}
                     focus:shadow-none focus-visible:shadow-none
+                    border-0 p-0
                 `}
+                containerClassName="w-auto"
                 {...props}
             />
         </div>

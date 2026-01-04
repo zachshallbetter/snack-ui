@@ -1,6 +1,6 @@
 import React, { useRef, useMemo, createRef } from 'react';
-
-import { Label } from './Typography';
+import { Label } from './ui/Typography';
+import { Icon } from './ui/Icon';
 import { useBlobAnimation } from '../hooks/useBlobAnimation';
 
 export interface ShippingOption {
@@ -136,14 +136,14 @@ export const ShippingSelector: React.FC<ShippingSelectorProps> = ({
                     >
                         <div className="flex items-center gap-3">
                             <div className={`w-4 h-4 rounded-full flex items-center justify-center transition-all duration-300 ${isSelected ? 'bg-[var(--primary)] scale-110' : 'bg-gray-200 group-hover:bg-gray-300'}`}>
-                                <i className={`fas fa-check text-white text-[8px] transition-transform duration-300 ${isSelected ? 'scale-100' : 'scale-0'}`}></i>
+                                <Icon name="fa-check" size="xs" className={`text-white transition-transform duration-300 ${isSelected ? 'scale-100' : 'scale-0'}`} aria-hidden="true" />
                             </div>
                             <div>
                                 <div className={`text-xs font-bold transition-colors ${isSelected ? 'text-pink-900' : 'text-gray-600'}`}>
                                     {opt.label}
                                 </div>
                                 <div className={`text-[9px] font-mono mt-0.5 flex items-center gap-2 ${isSelected ? 'text-pink-400' : 'text-gray-400'}`}>
-                                    {opt.icon && <i className={`fas ${opt.icon}`}></i>}
+                                    {opt.icon && <Icon name={opt.icon} size="xs" aria-hidden="true" />}
                                     {opt.time}
                                 </div>
                             </div>

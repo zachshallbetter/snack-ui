@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from './ui/Icon';
 
 export interface IconContainerProps {
   icon: string;
@@ -37,7 +38,7 @@ export const IconContainer: React.FC<IconContainerProps> = ({
         ${className}
       `}
     >
-      <i className={`fas ${icon}`}></i>
+      <Icon name={icon} size={size === 'sm' ? 'sm' : size === 'lg' ? 'lg' : 'md'} aria-hidden="true" />
     </div>
   );
 };

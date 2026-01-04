@@ -3,7 +3,7 @@
  * Extracts filtering, grouping, and selection logic from Select component.
  */
 
-import { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   SelectOption,
   filterSelectOptions,

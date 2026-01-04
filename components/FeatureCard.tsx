@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { Card } from './ui/Card';
-import { HeadingM, Body } from './Typography';
+import { HeadingM, Body } from './ui/Typography';
+import { Button } from './ui/Button';
 
 interface FeatureCardProps {
   icon: string;
@@ -56,17 +57,19 @@ export const FeatureCard: React.FC<FeatureCardProps> = ({
           <Body className="mb-8 text-sm px-4 text-gray-500">{description}</Body>
         </div>
         
-        <button
+        <Button
           onClick={onAction}
           onKeyDown={handleKeyDown}
-          className="w-full py-4 bg-gray-900 text-white rounded-2xl font-bold text-[10px] uppercase tracking-[0.2em] hover:bg-[var(--primary)] shadow-lg hover:shadow-pink-200 transition-colors cursor-pointer"
+          variant="default"
+          size="md"
+          className="w-full py-4 bg-gray-900 text-white rounded-2xl font-bold text-[10px] uppercase tracking-[0.2em] hover:bg-[var(--primary)] shadow-lg hover:shadow-pink-200"
           aria-label={`${actionText}: ${title}`}
         >
           {actionText}
-        </button>
+        </Button>
       </div>
     </Card>
   );
-});
+};
 
 FeatureCard.displayName = 'FeatureCard';

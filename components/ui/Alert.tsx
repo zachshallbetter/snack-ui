@@ -1,7 +1,8 @@
 import React from 'react';
 import { Surface } from './Surface';
-import { IconButton } from '../IconButton';
-import { Label, Caption } from '../Typography';
+import { Button } from './Button';
+import { Icon } from './Icon';
+import { Label, Caption } from './Typography';
 
 export type AlertVariant = 'success' | 'error' | 'warning' | 'info';
 
@@ -109,12 +110,14 @@ export const Alert: React.FC<AlertProps> = ({
       shadow="1"
       background={styles.bg}
       border={`border ${styles.border}`}
-      className={`flex items-start gap-[var(--space-md)] ${className}`}
+      className={`flex items-start gap-[var(--space-md)] animate-fadeInUp ${className}`}
       padding="p-[var(--space-md)]"
+      role="alert"
+      aria-live="polite"
     >
       {/* Icon */}
-      <div className={`w-10 h-10 rounded-[var(--radius-md)] flex items-center justify-center shrink-0 ${styles.iconBg} ${styles.iconColor}`}>
-        <i className={`fas ${displayIcon} text-lg`}></i>
+      <div className={`w-10 h-10 md:w-12 md:h-12 rounded-[var(--radius-md)] flex items-center justify-center shrink-0 transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)] ${styles.iconBg} ${styles.iconColor}`}>
+        <Icon name={displayIcon} size="lg" aria-hidden="true" />
       </div>
 
       {/* Content */}
@@ -136,13 +139,13 @@ export const Alert: React.FC<AlertProps> = ({
 
       {/* Dismiss Button */}
       {dismissible && onDismiss && (
-        <IconButton
+        <Button
           icon="fa-times"
           size="sm"
           variant="ghost"
           onClick={onDismiss}
-          className={`w-8 h-8 rounded-[var(--radius-sm)] ${styles.iconColor} hover:bg-black/5 shrink-0`}
-          ariaLabel="Dismiss alert"
+          className={`min-w-[32px] min-h-[32px] w-8 h-8 rounded-[var(--radius-sm)] ${styles.iconColor} hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-offset-1 shrink-0 transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] active:scale-95 touch-manipulation`}
+          aria-label="Dismiss alert"
         />
       )}
     </Surface>

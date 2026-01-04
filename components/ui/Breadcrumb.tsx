@@ -1,5 +1,6 @@
 import React, { ReactNode } from 'react';
-import { Label } from '../Typography';
+import { Label } from './Typography';
+import { Icon } from './Icon';
 
 export interface BreadcrumbItem {
   label: string;
@@ -31,7 +32,7 @@ export interface BreadcrumbProps {
  * 
  * <Breadcrumb 
  *   items={items}
- *   separator={<i className="fas fa-chevron-right" />}
+ *   separator={<Icon name="fa-chevron-right" size="xs" aria-hidden="true" />}
  *   maxItems={3}
  * />
  * ```
@@ -100,7 +101,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
                   `}
                   aria-current={isLast ? 'page' : undefined}
                 >
-                  {item.icon && <i className={`fas ${item.icon} text-[10px]`}></i>}
+                  {item.icon && <Icon name={item.icon} size="xs" aria-hidden="true" />}
                   {item.label}
                 </a>
               ) : (
@@ -112,7 +113,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
                   `}
                   aria-current={isLast ? 'page' : undefined}
                 >
-                  {item.icon && <i className={`fas ${item.icon} text-[10px]`}></i>}
+                  {item.icon && <Icon name={item.icon} size="xs" aria-hidden="true" />}
                   {item.label}
                 </span>
               )}

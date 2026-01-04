@@ -1,6 +1,7 @@
-import React, { useState, useRef, ReactNode } from 'react';
+import React, { useState, useRef, ReactNode, useEffect } from 'react';
 import { Surface } from './Surface';
 import { useClickOutside } from '../../hooks/useClickOutside';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 
 export type PopoverPosition = 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
@@ -51,17 +52,51 @@ export const Popover: React.FC<PopoverProps> = ({
   closeOnClickOutside = true,
 }) => {
   const [internalOpen, setInternalOpen] = useState(false);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const isControlled = controlledOpen !== undefined;
   const isOpen = isControlled ? controlledOpen : internalOpen;
 
-  const handleToggle = () => {
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setIsReducedMotion(mediaQuery.matches);
+    
+    const handleChange = (e: MediaQueryListEvent) => setIsReducedMotion(e.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  // Focus trap when open
+  useFocusTrap({
+    enabled: isOpen,
+    containerRef: contentRef,
+  });
+
+  const handleToggle = (e?: React.MouseEvent | React.KeyboardEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     const newState = !isOpen;
     if (!isControlled) {
       setInternalOpen(newState);
     }
     onOpenChange?.(newState);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleToggle(e);
+    } else if (e.key === 'Escape' && isOpen) {
+      e.preventDefault();
+      handleClose();
+    } else if (isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      // Allow keyboard navigation within popover
+      e.stopPropagation();
+    }
   };
 
   const handleClose = () => {
@@ -92,20 +127,33 @@ export const Popover: React.FC<PopoverProps> = ({
       data-component="popover"
       className={`relative inline-block ${className}`}
     >
-      <div onClick={handleToggle} className="cursor-pointer">
+      <div 
+        onClick={handleToggle} 
+        onKeyDown={handleKeyDown}
+        className="cursor-pointer"
+        role="button"
+        tabIndex={0}
+        aria-expanded={isOpen}
+        aria-haspopup="true"
+      >
         {trigger}
       </div>
 
       {isOpen && (
         <div
+          ref={contentRef}
           className={`
             absolute z-[var(--z-dropdown)]
             ${positionClasses[position]}
-            animate-fadeInUp
+            ${!isReducedMotion ? 'animate-fadeInUp' : ''}
+            transition-all ease-[var(--ease-spring)]
           `}
           style={{
-            animationDuration: 'var(--duration-base)',
+            transitionDuration: isReducedMotion ? '0ms' : 'var(--duration-base)',
+            animationDuration: isReducedMotion ? '0ms' : 'var(--duration-base)',
           }}
+          role="dialog"
+          aria-modal="false"
         >
           <Surface
             variant="default"

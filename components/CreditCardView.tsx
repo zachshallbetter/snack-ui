@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { TextureOverlay } from './TextureOverlay';
+import { Icon } from './ui/Icon';
 import { useTilt } from '../hooks/useTilt';
 
 interface CreditCardViewProps {
@@ -115,7 +116,7 @@ export const CreditCardView: React.FC<CreditCardViewProps> = ({
                     </div>
 
                     <div className="absolute bottom-6 right-6 text-4xl opacity-80">
-                        <i className={`fab ${brandIcon[brand]}`}></i>
+                        <Icon name={brandIcon[brand]} style="brands" size="xl" aria-hidden="true" />
                     </div>
                 </div>
 
@@ -136,7 +137,7 @@ export const CreditCardView: React.FC<CreditCardViewProps> = ({
                     </div>
 
                     <div className="relative z-10 flex items-center justify-between opacity-50">
-                        <i className="fas fa-undo text-xl"></i>
+                        <Icon name="fa-undo" size="xl" aria-hidden="true" />
                         <div className="text-[8px] uppercase font-bold tracking-widest">Customer Service: 800-555-0199</div>
                     </div>
                 </div>

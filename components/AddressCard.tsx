@@ -1,7 +1,8 @@
 import React from 'react';
 import { Block } from './Block';
 
-import { HeadingXS, Caption } from './Typography';
+import { HeadingXS, Caption } from './ui/Typography';
+import { Icon } from './ui/Icon';
 
 interface AddressCardProps {
   type: 'home' | 'work' | 'other';
@@ -30,7 +31,7 @@ export const AddressCard: React.FC<AddressCardProps> = ({
     <Block padding="p-0" className={`group ${className}`} data-component="address-card">
         <div className="flex items-start gap-4 p-4">
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm shadow-sm shrink-0 transition-colors ${isDefault ? 'bg-blue-50 text-blue-500' : 'bg-gray-50 text-gray-400'}`}>
-                <i className={`fas ${icons[type]}`}></i>
+                <Icon name={icons[type]} size="sm" aria-hidden="true" />
             </div>
             <div className="flex-1 min-w-0 pt-0.5">
                 <div className="flex items-center justify-between mb-1">
@@ -40,7 +41,7 @@ export const AddressCard: React.FC<AddressCardProps> = ({
                     </div>
                     {onEdit && (
                         <button onClick={onEdit} className="w-6 h-6 rounded-full bg-white hover:bg-gray-50 text-gray-300 hover:text-gray-900 border border-gray-100 flex items-center justify-center">
-                            <i className="fas fa-pencil-alt text-[10px]"></i>
+                            <Icon name="fa-pencil-alt" size="xs" aria-hidden="true" />
                         </button>
                     )}
                 </div>

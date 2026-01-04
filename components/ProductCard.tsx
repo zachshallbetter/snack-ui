@@ -3,14 +3,15 @@ import React, { useState, useRef, memo, useMemo, useCallback } from 'react';
 import { Product } from '../types';
 import { Card } from './ui/Card';
 import { IconButton } from './IconButton';
-import { HeadingS, Label } from './Typography';
-import { Badge } from './Badge';
+import { HeadingS, Label } from './ui/Typography';
+import { Badge } from './ui/Badge';
+import { Icon } from './ui/Icon';
 import { useParticles } from '../hooks/useParticles';
 import { CardBack } from './CardBack';
 
 export type CardAspectRatio = 'square' | 'portrait' | 'wide';
 
-interface ProductCardProps {
+export interface ProductCardProps {
   product: Product;
   index?: number;
   onAddToCart?: (product: Product, size: string) => void;
@@ -117,7 +118,8 @@ export const ProductCard = memo<ProductCardProps>(({
       style={{ 
           animation: `fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards`,
           animationDelay: `${index * 50}ms`,
-          opacity: 0
+          opacity: 0,
+          viewTransitionName: `product-card-${product.id}`,
       }}
       data-component="product-card"
     >
@@ -168,7 +170,7 @@ export const ProductCard = memo<ProductCardProps>(({
                                 variant="ghost"
                                 onClick={handleDetailsClick}
                                 title="View Details"
-                                className="w-10 h-10 rounded-full bg-white/50 text-gray-400 hover:bg-white hover:text-[var(--primary)] shadow-sm border border-transparent hover:border-pink-100"
+                                className="min-w-[44px] min-h-[44px] w-10 h-10 rounded-full bg-white/50 text-gray-400 hover:bg-white hover:text-[var(--primary)] shadow-sm border border-transparent hover:border-pink-100 focus-visible:ring-2 focus-visible:ring-pink-300 focus-visible:ring-offset-2 transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] active:scale-95 touch-manipulation"
                                 ariaLabel="View Details"
                             />
 
@@ -181,7 +183,7 @@ export const ProductCard = memo<ProductCardProps>(({
                                     title={product.isSaved ? "Unsave" : "Save to Collection"}
                                     ariaLabel={product.isSaved ? `Unsave ${product.name} from collection` : `Save ${product.name} to collection`}
                                     aria-pressed={product.isSaved}
-                                    className={`w-10 h-10 rounded-full transition-all duration-[var(--duration-slow)] ease-[var(--ease-out)] shadow-sm ${product.isSaved ? 'bg-white text-amber-400' : 'bg-white/50 text-gray-400 hover:bg-white hover:text-pink-500'} ${isPopping ? 'scale-125' : 'scale-100'}`}
+                                    className={`min-w-[44px] min-h-[44px] w-10 h-10 rounded-full transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] shadow-sm focus-visible:ring-2 focus-visible:ring-pink-300 focus-visible:ring-offset-2 touch-manipulation ${product.isSaved ? 'bg-white text-amber-400 hover:scale-110' : 'bg-white/50 text-gray-400 hover:bg-white hover:text-pink-500'} ${isPopping ? 'scale-125' : 'scale-100'} active:scale-95`}
                                 />
                             )}
                         </div>
@@ -189,7 +191,19 @@ export const ProductCard = memo<ProductCardProps>(({
 
                     {/* IMAGE AREA */}
                     <div className="flex-1 flex items-center justify-center -mt-2 mb-2">
-                        <div className="group/sticker cursor-pointer" onClick={handleStickerClick}>
+                        <div 
+                            className="group/sticker cursor-pointer touch-manipulation transition-all duration-[var(--duration-base)] ease-[var(--ease-spring)] active:scale-95 hover:scale-105" 
+                            onClick={handleStickerClick}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    handleStickerClick(e as any);
+                                }
+                            }}
+                            aria-label="Change sticker size"
+                        >
                             {/* Size Badge - Floating freely outside bounds */}
                             <div className={`absolute -top-4 -right-8 bg-white/95 backdrop-blur-sm px-2 py-1 rounded-lg shadow-sm border border-white/80 transform transition-all duration-[var(--duration-slow)] ease-[var(--ease-out)] group-hover/sticker:opacity-100 group-hover/sticker:translate-y-0 group-hover/sticker:scale-100 opacity-0 translate-y-2 scale-90 ${isFlipped ? 'opacity-0' : ''}`}>
                                 <span className="text-[9px] font-black text-gray-900 uppercase tracking-wide whitespace-nowrap">
@@ -240,11 +254,11 @@ export const ProductCard = memo<ProductCardProps>(({
 
                             <button
                                 onClick={handleAddToCartClick}
-                                className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shrink-0 transition-colors duration-200 ease-out cursor-pointer ${isAdded ? 'bg-gray-900 text-white shadow-gray-200 hover:bg-black' : isSale ? 'bg-[var(--orange)] text-white shadow-orange-100' : 'bg-white text-gray-900 shadow-gray-100'} active:scale-90 active:shadow-none`}
+                                className={`min-w-[48px] min-h-[48px] w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shrink-0 transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] cursor-pointer touch-manipulation ${isAdded ? 'bg-gray-900 text-white shadow-gray-200 hover:bg-black focus-visible:ring-2 focus-visible:ring-gray-400' : isSale ? 'bg-[var(--orange)] text-white shadow-orange-100 hover:brightness-110 focus-visible:ring-2 focus-visible:ring-orange-300' : 'bg-white text-gray-900 shadow-gray-100 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-gray-300'} active:scale-95 active:shadow-md`}
                                 title={`Add Size ${currentSize.name} to Cart`}
                                 aria-label={`Add ${product.name} (${currentSize.name}) to cart`}
                             >
-                                <i className={`fas fa-plus text-lg transition-transform ${isAdded ? 'rotate-90' : ''}`} aria-hidden="true"></i>
+                                <Icon name="fa-plus" size="lg" className={`transition-transform duration-[var(--duration-base)] ${isAdded ? 'rotate-90' : ''}`} aria-hidden="true" />
                             </button>
                         </div>
                     </div>

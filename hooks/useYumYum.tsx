@@ -111,7 +111,7 @@ const varyColor = (hex: string) => {
  *   config,
  *   pathData,
  *   viewBoxStr,
- *   ['#FF4785', '#00E5FF'],
+ *   ['#E91E63', '#00BCD4'],
  *   (crumbs) => setCrumbs(prev => [...prev, ...crumbs])
  * );
  * ```

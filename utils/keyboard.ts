@@ -2,6 +2,8 @@
  * Keyboard event utilities for handling keyboard navigation and interactions.
  */
 
+import type React from 'react';
+
 /**
  * Checks if a keyboard event is an activation key (Enter or Space).
  * @param event - Keyboard event

@@ -43,14 +43,14 @@ export const Stack: React.FC<StackProps> = ({
   className = '',
   wrap = false,
 }) => {
-  // Gap mapping using spacing tokens
+  // Gap mapping using spacing tokens with responsive design
   const gapClasses: Record<StackGap, string> = {
     none: 'gap-0',
-    xs: 'gap-1', // var(--space-xs)
-    sm: 'gap-2', // var(--space-sm)
-    md: 'gap-4', // var(--space-md)
-    lg: 'gap-6', // var(--space-lg)
-    xl: 'gap-8', // var(--space-xl)
+    xs: 'gap-1 sm:gap-2', // Responsive gap
+    sm: 'gap-2 sm:gap-3', // Responsive gap
+    md: 'gap-3 sm:gap-4 md:gap-6', // Responsive gap
+    lg: 'gap-4 sm:gap-6 md:gap-8', // Responsive gap
+    xl: 'gap-6 sm:gap-8 md:gap-10', // Responsive gap
   };
 
   // Alignment classes

@@ -2,7 +2,8 @@ import React, { useRef, useMemo, createRef } from 'react';
 import { useVerticalMorph } from '../hooks/useVerticalMorph';
 import { InputSideBar } from './InputSideBar';
 import { useBlobAnimation } from '../hooks/useBlobAnimation';
-import { Label } from './Typography';
+import { Label } from './ui/Typography';
+import { Toggle } from './ui/Toggle';
 
 interface Option {
   value: string;
@@ -19,9 +20,10 @@ interface ToggleGroupProps {
   hideSideBar?: boolean;
   variant?: 'light' | 'dark' | 'glass' | 'outline' | 'minimal' | 'branded';
   blobColor?: string;
-  size?: 'sm' | 'md';
+  size?: 'xs' | 'sm' | 'md';
   blobStyle?: 'trail' | 'vertical' | 'simple' | 'advanced';
   enableBlob?: boolean;
+  width?: 'fill' | 'hug';
 }
 
 export const ToggleGroup: React.FC<ToggleGroupProps> = ({
@@ -33,9 +35,10 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
   hideSideBar = true,
   variant = 'light',
   blobColor,
-  size = 'md',
+  size = 'sm',
   blobStyle = 'trail',
-  enableBlob = true
+  enableBlob = true,
+  width = 'hug'
 }) => {
   const { isHovered, bind } = useVerticalMorph();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -49,8 +52,8 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
   }, [options]);
 
   const activeRef = optionRefs[value];
-  // Calculate blob position based on active option
-  const blobPosition = useBlobAnimation(containerRef, activeRef);
+  // Calculate blob position based on active option (only when blob is enabled)
+  const blobPosition = useBlobAnimation(containerRef, enableBlob ? activeRef : null);
 
   // Unique ID for filter
   const uniqueId = React.useId().replace(/:/g, '');
@@ -59,15 +62,15 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
   // Style Configurations
   const styles = {
       light: {
-          container: 'bg-white border-gray-200',
+          container: '',
           textActive: 'text-white font-black',
-          textInactive: 'text-gray-500 hover:text-gray-700 font-medium',
+          textInactive: 'text-gray-500 font-medium',
           blob: blobColor || 'bg-[var(--primary)]'
       },
       dark: {
-          container: 'bg-gray-800/60 border-gray-700 backdrop-blur-md',
+          container: 'bg-gray-200 border-gray-300',
           textActive: 'text-white font-black',
-          textInactive: 'text-gray-400 hover:text-gray-200 font-medium',
+          textInactive: 'text-gray-600 hover:text-gray-700 font-medium',
           blob: blobColor || 'bg-gray-700'
       },
       glass: {
@@ -98,18 +101,20 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
 
   const s = styles[variant];
 
-  // Size Styles - Increased padding to prevent blur clipping
-  const sizeClasses = size === 'sm' 
-    ? 'py-2 px-3 text-[9px] font-bold uppercase tracking-wider' 
-    : 'py-3 px-5 text-[10px] font-bold uppercase tracking-wider'; 
+  // Size Styles - Text size only (padding handled by Toggle component)
+  const sizeClasses = size === 'xs'
+    ? 'text-[9px] leading-normal'
+    : size === 'sm' 
+    ? 'text-[10px] leading-normal' 
+    : 'text-[10px] leading-normal'; 
 
-  const containerPadding = size === 'sm' ? 'p-1' : 'p-1.5';
+  const containerPadding = size === 'xs' ? 'p-0.5' : size === 'sm' ? 'p-1' : 'p-1.5';
 
   // Radius for container
   const borderRadius = '1.2rem';
 
   return (
-    <div data-component="toggle-group" className={`relative ${className}`}>
+    <>
       {label && (
         <Label className="block mb-2 pl-4 text-gray-400">
           {label}
@@ -117,27 +122,30 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
       )}
       
       {/* SVG Filter for Gooey Effect - Tuned stdDeviation */}
-      <svg style={{ position: 'absolute', width: 0, height: 0 }}>
-        <defs>
-          <filter id={filterId}>
-            <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
-            <feColorMatrix 
-              in="blur" 
-              mode="matrix" 
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -12" 
-              result="goo" 
-            />
-            <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
-          </filter>
-        </defs>
-      </svg>
+      {enableBlob && (
+        <svg style={{ position: 'absolute', width: 0, height: 0 }}>
+          <defs>
+            <filter id={filterId}>
+              <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
+              <feColorMatrix 
+                in="blur" 
+                mode="matrix" 
+                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -12" 
+                result="goo" 
+              />
+              <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
+            </filter>
+          </defs>
+        </svg>
+      )}
       
       <div 
+        data-component="toggle-group"
         ref={containerRef}
-        className={`relative ${containerPadding} shadow-sm w-full flex border ${s.container}`}
+        className={`relative ${containerPadding} ${width === 'fill' ? 'flex w-full' : 'inline-flex'} gap-2 ${variant === 'light' ? 'bg-white shadow-sm' : s.container} ${className}`}
         style={{ 
             borderRadius,
-            overflow: 'hidden', 
+            overflow: enableBlob ? 'hidden' : 'visible', 
             isolation: 'isolate',
             transform: 'translate3d(0,0,0)' // Fix Safari clipping
         }}
@@ -147,7 +155,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
         {/* Goo Blob Background Layer */}
         {enableBlob && (
           <div 
-            className="absolute inset-0 pointer-events-none z-0"
+            className="absolute inset-0 pointer-events-none z-[1]"
             style={{ 
                 filter: `url(#${filterId})`,
             }}
@@ -157,7 +165,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
               {blobStyle === 'simple' ? (
                 /* Simple: Single blob, no trails */
                 <div 
-                  className={`absolute rounded-xl ${s.blob}`}
+                  className={`absolute rounded-xl ${s.blob} shadow-md`}
                   style={{
                     top: `${blobPosition.top}px`,
                     left: `${blobPosition.left}px`,
@@ -172,7 +180,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
                 <>
                   {/* Main Blob */}
                   <div 
-                    className={`absolute rounded-2xl ${s.blob}`}
+                    className={`absolute rounded-2xl ${s.blob} shadow-md`}
                     style={{
                       top: `${blobPosition.top}px`,
                       left: `${blobPosition.left}px`,
@@ -211,7 +219,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
                 <>
                   {/* Main Blob */}
                   <div 
-                    className={`absolute rounded-2xl ${s.blob}`}
+                    className={`absolute rounded-2xl ${s.blob} shadow-md`}
                     style={{
                       top: `${blobPosition.top}px`,
                       left: `${blobPosition.left}px`,
@@ -250,7 +258,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
                 <>
                   {/* Main Indicator Blob */}
                   <div 
-                    className={`absolute rounded-xl ${s.blob}`}
+                    className={`absolute rounded-xl ${s.blob} shadow-md`}
                     style={{
                       top: `${blobPosition.top}px`,
                       left: `${blobPosition.left}px`,
@@ -306,33 +314,42 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
           </div>
         )}
 
-        {/* Buttons Layer */}
+        {/* Buttons Layer - Uses Toggle primitive for base functionality */}
         {options.map((opt) => {
           const isSelected = value === opt.value;
           return (
-            <button
+            <Toggle
               key={opt.value}
               ref={optionRefs[opt.value]}
+              isActive={isSelected}
+              activeVariant="primary"
+              size={size === 'xs' ? 'sm' : size === 'sm' ? 'sm' : 'md'}
               onClick={() => !opt.disabled && onChange(opt.value)}
               disabled={opt.disabled}
-              className={`flex-1 ${sizeClasses} rounded-xl transition-all duration-500 z-10 flex items-center justify-center text-center outline-none cursor-pointer relative
+              className={`
+                ${sizeClasses} z-[2] relative whitespace-nowrap
+                ${width === 'fill' ? 'flex-1' : ''}
                 ${isSelected 
                   ? enableBlob
-                    ? s.textActive
-                    : `${s.textActive} ${s.blob}`
-                  : s.textInactive}
+                    ? ''
+                    : variant === 'dark'
+                      ? '!bg-gray-700 !text-white shadow-inset-2'
+                      : variant === 'light'
+                        ? '!bg-[var(--primary)] !text-white shadow-l2'
+                        : `!${s.blob} !text-white`
+                  : '!bg-transparent !text-gray-500'}
                 ${opt.disabled ? 'opacity-40 cursor-not-allowed' : ''}
               `}
             >
               {opt.label}
-            </button>
+            </Toggle>
           );
         })}
         
         {/* Morph Bar */}
         {!hideSideBar && <InputSideBar state={isHovered ? 'hover' : 'idle'} color={variant === 'dark' ? 'rgba(255,255,255,0.2)' : undefined} />}
       </div>
-    </div>
+    </>
   );
 };
 

@@ -3,7 +3,7 @@
  * Provides arrow key navigation, Home/End support, and activation key handling.
  */
 
-import { useCallback, RefObject } from 'react';
+import React, { useCallback, RefObject } from 'react';
 import {
   getArrowDirection,
   getNavigationKeys,

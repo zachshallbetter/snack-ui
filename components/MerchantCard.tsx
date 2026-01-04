@@ -1,7 +1,8 @@
 import React from 'react';
 import { Surface } from './ui/Surface';
 import { IconButton } from './IconButton';
-import { HeadingXS } from './Typography';
+import { Icon } from './ui/Icon';
+import { HeadingXS } from './ui/Typography';
 
 interface MerchantCardProps {
   name: string;
@@ -49,12 +50,12 @@ export const MerchantCard: React.FC<MerchantCardProps> = ({
                 </div>
                 <div className="flex items-center gap-3 text-[9px] font-bold uppercase tracking-wide text-gray-400">
                     <span className={isOpen ? 'text-emerald-500' : 'text-red-400'}>
-                        <i className={`fas fa-clock mr-1`}></i>
+                        <Icon name="fa-clock" size="xs" className="mr-1" aria-hidden="true" />
                         {isOpen ? 'Open Now' : 'Closed'}
                     </span>
                     <span className="w-px h-2 bg-gray-200"></span>
                     <span className="flex items-center text-amber-500">
-                        <i className="fas fa-star mr-1"></i>
+                        <Icon name="fa-star" size="xs" className="mr-1" aria-hidden="true" />
                         {rating}
                     </span>
                     <span className="w-px h-2 bg-gray-200"></span>

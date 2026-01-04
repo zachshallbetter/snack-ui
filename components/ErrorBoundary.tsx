@@ -1,14 +1,14 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { Surface } from './ui/Surface';
+import { Icon } from './ui/Icon';
 
-
-interface Props {
+interface ErrorBoundaryProps {
   children: ReactNode;
   fallback?: ReactNode;
   onError?: (error: Error, errorInfo: ErrorInfo) => void;
 }
 
-interface State {
+interface ErrorBoundaryState {
   hasError: boolean;
   error: Error | null;
 }
@@ -24,8 +24,12 @@ interface State {
  * </ErrorBoundary>
  * ```
  */
-export class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
+export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  public state: ErrorBoundaryState;
+  public props: Readonly<ErrorBoundaryProps> & Readonly<{ children?: ReactNode }>;
+  public setState: Component<ErrorBoundaryProps, ErrorBoundaryState>['setState'];
+
+  constructor(props: ErrorBoundaryProps) {
     super(props);
     this.state = {
       hasError: false,
@@ -33,7 +37,7 @@ export class ErrorBoundary extends Component<Props, State> {
     };
   }
 
-  static getDerivedStateFromError(error: Error): State {
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return {
       hasError: true,
       error,
@@ -50,7 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
     this.props.onError?.(error, errorInfo);
   }
 
-  handleReset = () => {
+  handleReset = (): void => {
     this.setState({
       hasError: false,
       error: null,
@@ -64,39 +68,51 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="min-h-screen flex items-center justify-center p-6 animate-fadeInUp">
           <Surface
             variant="default"
-            shadow="2"
+            shadow="3"
+            texture="grain"
+            textureOpacity={0.05}
             className="max-w-md w-full text-center"
-            padding="p-8"
+            padding="p-8 md:p-10"
           >
-            <div className="mb-6">
-              <div className="w-20 h-20 mx-auto mb-4 rounded-[var(--radius-xl)] bg-red-50 flex items-center justify-center text-4xl text-red-500">
-                <i className="fas fa-exclamation-triangle"></i>
+            <div className="mb-6 md:mb-8">
+              <div className="w-20 h-20 md:w-24 md:h-24 mx-auto mb-4 md:mb-6 rounded-[var(--radius-xl)] bg-red-50 flex items-center justify-center text-4xl md:text-5xl text-red-500 animate-pulse">
+                <Icon name="fa-exclamation-triangle" size="xl" aria-hidden="true" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+              <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2 md:mb-3">
                 Something went wrong
               </h2>
-              <p className="text-sm text-gray-500">
-                We encountered an unexpected error. Please try again.
+              <p className="text-sm md:text-base text-gray-500 max-w-sm mx-auto">
+                We encountered an unexpected error. Please try again or refresh the page.
               </p>
             </div>
 
             {this.state.error && process.env.NODE_ENV === 'development' && (
-              <div className="mb-6 p-4 bg-gray-50 rounded-[var(--radius-md)] text-left">
-                <p className="text-xs font-mono text-red-600 break-all">
+              <div className="mb-6 p-4 bg-gray-50 rounded-[var(--radius-md)] text-left border border-gray-100 max-h-48 overflow-y-auto">
+                <p className="text-xs font-mono text-red-600 break-all whitespace-pre-wrap">
                   {this.state.error.toString()}
                 </p>
               </div>
             )}
 
-            <button
-              onClick={this.handleReset}
-              className="w-full py-3 bg-gray-900 text-white rounded-[var(--radius-md)] font-bold text-sm uppercase tracking-wider hover:bg-[var(--primary)] transition-colors"
-            >
-              Try Again
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                onClick={this.handleReset}
+                className="flex-1 min-h-[44px] py-3 bg-gray-900 text-white rounded-[var(--radius-md)] font-bold text-sm uppercase tracking-wider hover:bg-[var(--primary)] focus-visible:ring-2 focus-visible:ring-pink-300 focus-visible:ring-offset-2 transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] active:scale-95 touch-manipulation"
+                aria-label="Try again"
+              >
+                Try Again
+              </button>
+              <button
+                onClick={() => window.location.reload()}
+                className="flex-1 min-h-[44px] py-3 bg-white border border-gray-200 text-gray-700 rounded-[var(--radius-md)] font-bold text-sm uppercase tracking-wider hover:bg-gray-50 hover:border-gray-300 focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-2 transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] active:scale-95 touch-manipulation"
+                aria-label="Refresh page"
+              >
+                Refresh
+              </button>
+            </div>
           </Surface>
         </div>
       );

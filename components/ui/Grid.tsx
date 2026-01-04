@@ -35,14 +35,14 @@ export const Grid: React.FC<GridProps> = ({
   gap = 'md',
   className = '',
 }) => {
-  // Gap mapping using spacing tokens
+  // Gap mapping using spacing tokens with responsive design
   const gapClasses: Record<GridGap, string> = {
     none: 'gap-0',
-    xs: 'gap-1', // var(--space-xs)
-    sm: 'gap-2', // var(--space-sm)
-    md: 'gap-4', // var(--space-md)
-    lg: 'gap-6', // var(--space-lg)
-    xl: 'gap-8', // var(--space-xl)
+    xs: 'gap-2 sm:gap-3', // Responsive gap
+    sm: 'gap-3 sm:gap-4', // Responsive gap
+    md: 'gap-4 sm:gap-6 md:gap-8', // Responsive gap
+    lg: 'gap-6 sm:gap-8 md:gap-10', // Responsive gap
+    xl: 'gap-8 sm:gap-10 md:gap-12', // Responsive gap
   };
 
   // Column classes
@@ -52,15 +52,16 @@ export const Grid: React.FC<GridProps> = ({
   };
 
   // Handle responsive columns
-  if (typeof cols === 'object') {
-    const baseCols = cols.base || 1;
+  if (typeof cols === 'object' && cols !== null) {
+    const responsiveCols = cols as { base?: GridCols; sm?: GridCols; md?: GridCols; lg?: GridCols; xl?: GridCols };
+    const baseCols = responsiveCols.base || 1;
     const classes = [
       'grid',
       getColClasses(baseCols),
-      cols.sm ? `sm:${getColClasses(cols.sm)}` : '',
-      cols.md ? `md:${getColClasses(cols.md)}` : '',
-      cols.lg ? `lg:${getColClasses(cols.lg)}` : '',
-      cols.xl ? `xl:${getColClasses(cols.xl)}` : '',
+      responsiveCols.sm !== undefined ? `sm:${getColClasses(responsiveCols.sm)}` : '',
+      responsiveCols.md !== undefined ? `md:${getColClasses(responsiveCols.md)}` : '',
+      responsiveCols.lg !== undefined ? `lg:${getColClasses(responsiveCols.lg)}` : '',
+      responsiveCols.xl !== undefined ? `xl:${getColClasses(responsiveCols.xl)}` : '',
       gapClasses[gap],
       className,
     ].filter(Boolean).join(' ');
@@ -73,7 +74,7 @@ export const Grid: React.FC<GridProps> = ({
   }
 
   // Simple columns
-  const classes = `grid ${getColClasses(cols)} ${gapClasses[gap]} ${className}`;
+  const classes = `grid ${getColClasses(cols as GridCols)} ${gapClasses[gap]} ${className}`;
 
   return (
     <div data-component="grid" className={classes}>

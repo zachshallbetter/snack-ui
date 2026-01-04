@@ -58,33 +58,50 @@ export const Surface = forwardRef<HTMLDivElement, SurfaceProps>(({
   padding = 'p-6',
   onClick,
 }, ref) => {
+  // Shadow class mapping
+  const getShadowClass = (): string => {
+    if (shadow === 'none' || variant === 'flat') return 'shadow-l0';
+    
+    const shadowMap: Record<string, string> = {
+      '1': 'shadow-l1',
+      '2': 'shadow-l2',
+      '3': 'shadow-l3',
+      'glass': 'shadow-glass',
+    };
+    
+    return shadowMap[shadow] || 'shadow-l1';
+  };
+  
+  // Interactive shadow class for hover states
+  const getInteractiveShadowClass = (): string => {
+    if (!onClick) return '';
+    
+    if (shadow === '1') return 'shadow-interactive shadow-interactive-l1';
+    if (shadow === '2') return 'shadow-interactive shadow-interactive-l2';
+    if (shadow === '3') return 'shadow-interactive shadow-interactive-l3';
+    
+    return 'shadow-interactive shadow-interactive-l1';
+  };
+
   // Variant-based styling
   const variantStyles = {
     default: {
       bg: background || 'bg-white',
-      shadow: shadow === 'none' ? '' : `shadow-[var(--shadow-${shadow})]`,
       border: border || 'border border-gray-100',
     },
     elevated: {
       bg: background || 'bg-white',
-      shadow: shadow === 'none' ? '' : `shadow-[var(--shadow-2)]`,
       border: border || 'border border-gray-100',
     },
     flat: {
       bg: background || 'bg-transparent',
-      shadow: '',
       border: border || '',
     },
   };
 
   const styles = variantStyles[variant];
-
-  // Shadow class mapping
-  const shadowClass = shadow === 'none' 
-    ? '' 
-    : shadow === 'glass'
-    ? `shadow-[var(--shadow-glass)]`
-    : `shadow-[var(--shadow-${shadow})]`;
+  const shadowClass = getShadowClass();
+  const interactiveShadowClass = getInteractiveShadowClass();
 
   return (
     <div
@@ -97,8 +114,9 @@ export const Surface = forwardRef<HTMLDivElement, SurfaceProps>(({
         ${styles.bg}
         ${styles.border}
         ${shadowClass}
+        ${interactiveShadowClass}
         ${padding}
-        ${onClick ? 'cursor-pointer' : ''}
+        ${onClick ? 'cursor-pointer touch-manipulation active:scale-[0.98]' : ''}
         ${className}
       `}
     >

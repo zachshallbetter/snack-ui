@@ -3,7 +3,7 @@
  * Stores the previously focused element and restores focus when needed.
  */
 
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { storeCurrentFocus, restoreFocus, focusFirst } from '../utils/focus';
 
 export interface UseFocusReturnOptions {

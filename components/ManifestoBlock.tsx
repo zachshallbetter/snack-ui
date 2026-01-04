@@ -1,7 +1,8 @@
 
 import React from 'react';
 import { Block } from './Block';
-import { HeadingL, Body, Label } from './Typography';
+import { HeadingL, Body, Label } from './ui/Typography';
+import { Icon } from './ui/Icon';
 
 interface ManifestoBlockProps {
     className?: string;
@@ -14,7 +15,7 @@ export const ManifestoBlock: React.FC<ManifestoBlockProps> = ({ className = '' }
             <div>
                 <div className="flex items-center gap-3 mb-6">
                     <div className="w-8 h-8 rounded-full bg-pink-100 flex items-center justify-center text-[var(--primary)] text-sm shadow-sm">
-                        <i className="fas fa-heart"></i>
+                        <Icon name="fa-heart" size="sm" aria-hidden="true" />
                     </div>
                     <Label className="text-gray-400 tracking-widest text-[10px]">Our Philosophy</Label>
                 </div>

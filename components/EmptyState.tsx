@@ -1,6 +1,7 @@
-import React from 'react';
-import { HeadingM, Body } from './Typography';
+import React, { memo } from 'react';
+import { HeadingM, Body } from './ui/Typography';
 import { Surface } from './ui/Surface';
+import { Icon } from './ui/Icon';
 
 interface EmptyStateProps {
   icon: string;
@@ -24,7 +25,7 @@ interface EmptyStateProps {
  * />
  * ```
  */
-export const EmptyState: React.FC<EmptyStateProps> = ({
+export const EmptyState: React.FC<EmptyStateProps> = memo(({
   icon,
   title,
   description,
@@ -56,21 +57,23 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <div 
       data-component="empty-state" 
-      className="flex flex-col items-center justify-center text-center py-20 px-4 animate-fadeInUp"
+      className="flex flex-col items-center justify-center text-center py-16 md:py-20 px-4 animate-fadeInUp"
+      role="status"
+      aria-live="polite"
     >
       <Surface
         variant="default"
         texture="dots"
         textureOpacity={0.1}
         shadow="1"
-        className={`w-32 h-32 flex items-center justify-center text-5xl mb-8 ${theme.bg} ${theme.text}`}
+        className={`w-24 h-24 md:w-32 md:h-32 flex items-center justify-center text-4xl md:text-5xl mb-6 md:mb-8 transition-transform duration-[var(--duration-slow)] ease-[var(--ease-out)] hover:scale-110 ${theme.bg} ${theme.text}`}
         padding="p-0"
       >
-        <i className={`fas ${icon}`}></i>
+        <Icon name={icon} size="xl" aria-hidden="true" />
       </Surface>
       
-      <HeadingM className="mb-2 text-gray-800">{title}</HeadingM>
-      <Body className="text-gray-400 max-w-xs mx-auto mb-8 text-sm">{description}</Body>
+      <HeadingM className="mb-2 md:mb-3 text-gray-800">{title}</HeadingM>
+      <Body className="text-gray-400 max-w-xs mx-auto mb-6 md:mb-8 text-sm md:text-base leading-relaxed">{description}</Body>
       
       {action && (
         <div className="mt-2">
@@ -79,4 +82,6 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       )}
     </div>
   );
-};
+});
+
+EmptyState.displayName = 'EmptyState';

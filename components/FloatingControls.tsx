@@ -4,7 +4,8 @@ import { IconButton } from './IconButton';
 import { Dropdown, DropdownItem } from './Dropdown';
 import { BlobTabs } from './BlobTabs';
 import { ToggleGroup } from './ToggleGroup';
-import { Badge } from './Badge';
+import { Badge } from './ui/Badge';
+import { Icon } from './ui/Icon';
 import { useMagnetic } from '../hooks/useMagnetic';
 
 // Extended props to include aspect ratio control
@@ -93,12 +94,37 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = memo(({
   }, [searchOpen, searchQuery]);
 
   useEffect(() => {
-    if (searchOpen && searchInputRef.current) searchInputRef.current.focus();
+    if (searchOpen && searchInputRef.current) {
+      // Small delay to ensure input is visible before focusing
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 100);
+    }
   }, [searchOpen]);
 
+  // Handle Cmd/Ctrl + K to focus search
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't trigger if user is typing in an input
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+        return;
+      }
+
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setSearchOpen(true);
+        // Focus will be handled by the searchOpen effect
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   // STYLES - Memoized constants
-  const PANEL_BASE = useMemo(() => "bg-white border-glass shadow-[var(--shadow-glass)]", []);
-  const ICON_BTN_BASE = useMemo(() => `w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-gray-400 transition-all duration-[var(--duration-slow)] ease-[var(--ease-out)] hover:text-[var(--primary)] hover:scale-105 active:scale-95`, []);
+  const PANEL_BASE = useMemo(() => "bg-white border-glass shadow-glass", []);
+  // Enhanced touch targets for mobile (minimum 44x44px)
+  const ICON_BTN_BASE = useMemo(() => `min-w-[44px] min-h-[44px] w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-gray-400 transition-all duration-[var(--duration-slow)] ease-[var(--ease-out)] hover:text-[var(--primary)] hover:scale-105 active:scale-95 touch-manipulation`, []);
   
   // LAYOUT LOGIC - Memoized
   const layoutLogic = useMemo(() => {
@@ -114,9 +140,9 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = memo(({
     z-50 pointer-events-auto font-sans
     ${isPinned ? 'absolute' : 'fixed'} 
     transition-all duration-[var(--duration-slower)] ease-[var(--ease-out)]
-    ${isMobile ? 'bottom-0 left-0 right-0 p-4 pb-[env(safe-area-inset-bottom,20px)] flex flex-row items-center justify-between gap-2 bg-gradient-to-t from-white/90 to-transparent' : ''}
+    ${isMobile ? 'bottom-0 left-0 right-0 p-4 pb-[max(env(safe-area-inset-bottom),20px)] flex flex-row items-center justify-between gap-2 bg-gradient-to-t from-white/95 via-white/90 to-transparent backdrop-blur-xl' : ''}
     ${isDesktop ? 'top-6 right-6 w-auto flex flex-row items-center justify-end gap-4' : ''}
-    ${isResponsive ? 'bottom-0 left-0 right-0 p-4 pb-[env(safe-area-inset-bottom,20px)] md:pb-0 md:p-0 md:left-auto md:right-6 md:bottom-auto md:top-6 md:w-auto flex flex-row items-center justify-between md:justify-end gap-2 md:gap-4 md:bg-none bg-gradient-to-t from-white/90 to-transparent md:from-transparent' : ''}
+    ${isResponsive ? 'bottom-0 left-0 right-0 p-4 pb-[max(env(safe-area-inset-bottom),20px)] md:pb-0 md:p-0 md:left-auto md:right-6 md:bottom-auto md:top-6 md:w-auto flex flex-row items-center justify-between md:justify-end gap-2 md:gap-4 md:bg-none bg-gradient-to-t from-white/95 via-white/90 to-transparent backdrop-blur-xl md:from-transparent md:backdrop-blur-none' : ''}
   `, [isPinned, isMobile, isDesktop, isResponsive]);
 
   // Dynamic Class for Search Bar Expansion - Memoized
@@ -153,9 +179,9 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = memo(({
   ], []);
 
   const cardShapeOptions = useMemo(() => [
-    { value: 'portrait', label: <i className="fas fa-mobile-alt" title="Portrait" /> },
-    { value: 'square', label: <i className="fas fa-square" title="Square" /> },
-    { value: 'wide', label: <i className="fas fa-video" title="Wide" /> }
+    { value: 'portrait', label: <Icon name="fa-mobile-alt" size="sm" title="Portrait" aria-hidden="true" /> },
+    { value: 'square', label: <Icon name="fa-square" size="sm" title="Square" aria-hidden="true" /> },
+    { value: 'wide', label: <Icon name="fa-video" size="sm" title="Wide" aria-hidden="true" /> }
   ], []);
 
   return (
@@ -194,10 +220,19 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = memo(({
                 type="text"
                 value={searchQuery}
                 onChange={handleSearchChange}
-                className={`bg-transparent outline-none text-sm font-bold text-gray-700 placeholder-gray-400 h-full w-full pr-4 transition-opacity duration-[var(--duration-slow)] ease-[var(--ease-out)] ${searchOpen ? 'opacity-100 delay-100' : 'opacity-0 w-0'}`}
+                onKeyDown={(e) => {
+                  // Escape to close search
+                  if (e.key === 'Escape') {
+                    e.preventDefault();
+                    setSearchOpen(false);
+                    searchInputRef.current?.blur();
+                  }
+                }}
+                className={`bg-transparent outline-none text-sm font-bold text-gray-700 placeholder-gray-400 h-full w-full pr-4 transition-opacity duration-[var(--duration-slow)] ease-[var(--ease-out)] focus-visible:ring-0 ${searchOpen ? 'opacity-100 delay-100' : 'opacity-0 w-0'}`}
                 placeholder="Search pantry..."
+                aria-label="Search products"
                 aria-hidden={!searchOpen}
-                tabIndex={searchOpen ? 0 : -1} 
+                tabIndex={searchOpen ? 0 : -1}
             />
         </div>
       </div>
@@ -257,6 +292,7 @@ export const FloatingControls: React.FC<ExtendedFloatingControlsProps> = memo(({
                         options={cardShapeOptions}
                         value={cardShape}
                         onChange={handleCardShapeChange}
+                        size="sm"
                         hideSideBar
                         className="w-full"
                     />

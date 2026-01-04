@@ -51,22 +51,35 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
 
   const spinnerClass = `${sizeClasses[size]} ${variantColors[variant]} ${className}`;
 
+  const [isReducedMotion, setIsReducedMotion] = React.useState(false);
+
+  React.useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setIsReducedMotion(mediaQuery.matches);
+    
+    const handleChange = (e: MediaQueryListEvent) => setIsReducedMotion(e.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
   return (
     <div 
       data-component="loading-spinner"
       className="flex flex-col items-center justify-center gap-2"
       role="status"
       aria-label={label || 'Loading'}
+      aria-live="polite"
     >
       <svg
-        className={`animate-spin ${spinnerClass}`}
+        className={`${isReducedMotion ? '' : 'animate-spin'} ${spinnerClass}`}
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
         viewBox="0 0 24 24"
         style={{
-          animationDuration: 'var(--duration-slower)',
+          animationDuration: isReducedMotion ? '0.01ms' : 'var(--duration-slower)',
           animationTimingFunction: 'linear',
         }}
+        aria-hidden="true"
       >
         <circle
           className="opacity-25"

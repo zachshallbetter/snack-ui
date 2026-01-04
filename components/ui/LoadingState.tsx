@@ -2,7 +2,7 @@ import React, { ReactNode } from 'react';
 import { LoadingSpinner } from './LoadingSpinner';
 import { Skeleton } from '../Skeleton';
 import { Surface } from './Surface';
-import { Label, Body } from '../Typography';
+import { Label, Body } from './Typography';
 
 export type LoadingStateVariant = 'spinner' | 'skeleton' | 'inline' | 'overlay';
 

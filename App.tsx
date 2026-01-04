@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo, Suspense, useCallback } from 'react';
+import React, { useState, useMemo, Suspense, useCallback, useEffect } from 'react';
 import { ProductCard, CardAspectRatio } from './components/ProductCard';
 import { OrderCard } from './components/OrderCard';
 import { FloatingControls } from './components/FloatingControls';
@@ -8,10 +8,15 @@ import { Toast } from './components/Toast';
 import { PageHeader } from './components/PageHeader';
 import { EmptyState } from './components/EmptyState';
 import { InteractiveBackground } from './components/InteractiveBackground';
+import { ProductCardSkeleton } from './components/ProductCardSkeleton';
+import { OrderCardSkeleton } from './components/OrderCardSkeleton';
+import { ScrollToTop } from './components/ScrollToTop';
+import { KeyboardShortcuts } from './components/KeyboardShortcuts';
+import { Confetti } from './components/Confetti';
 import { FilterMode, ViewMode, Product, Order, CartItem } from './types';
 
 // Lazy Load the StyleGuide to reduce initial bundle size
-const StyleGuidePage = React.lazy(() => import('./pages/StyleGuidePage').then(module => ({ default: module.StyleGuidePage })));
+const StyleGuidePage = React.lazy(() => import('./pages/styleguide').then(module => ({ default: module.StyleGuidePage })));
 
 // Mock Data - Reset to Neutral Base to allow State Colors (Yellow/Cyan) to pop
 const INITIAL_PRODUCTS: Product[] = [
@@ -138,6 +143,7 @@ const App: React.FC = () => {
   const [products, setProducts] = useState(INITIAL_PRODUCTS);
   const [searchQuery, setSearchQuery] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   
   // Toast State
   const [activeToast, setActiveToast] = useState<{ title: string; message: string; type: 'success' | 'info' } | null>(null);
@@ -166,6 +172,8 @@ const App: React.FC = () => {
       setTimeout(() => setActiveToast(null), 3000);
   }, []);
 
+  const [showConfetti, setShowConfetti] = useState(false);
+
   const handleAddToCart = useCallback((product: Product, size: string = 'Medium') => {
     const cartItemId = `${product.id}-${size}`; 
 
@@ -182,8 +190,14 @@ const App: React.FC = () => {
       }];
     });
     
+    // Trigger confetti for first add
+    if (!cart.find(item => item.id.split('-')[0] === product.id)) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 3000);
+    }
+    
     showToast('Added to Stash', `${product.name} (${size}) added.`);
-  }, [showToast]);
+  }, [showToast, cart]);
 
   const handleToggleSave = useCallback((product: Product) => {
       setProducts(prev => prev.map(p => 
@@ -213,6 +227,34 @@ const App: React.FC = () => {
       setCart([]);
       showToast('Cart Cleared', 'Your stash has been emptied.', 'info');
   };
+
+  // Keyboard shortcuts for better accessibility
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't trigger shortcuts if user is typing in an input
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+        return;
+      }
+
+      // Cmd/Ctrl + B: Open cart
+      if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
+        e.preventDefault();
+        if (!cartOpen) {
+          setCartOpen(true);
+        }
+        return;
+      }
+
+      // Escape: Close cart if open
+      if (e.key === 'Escape' && cartOpen) {
+        setCartOpen(false);
+        return;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [cartOpen]);
 
   // HEADER LOGIC
   const renderHeader = () => {
@@ -266,7 +308,14 @@ const App: React.FC = () => {
   };
 
   return (
-    <div data-component="app" className="min-h-screen text-gray-800 font-sans selection:bg-pink-100 flex overflow-hidden">
+    <div 
+      data-component="app" 
+      className="min-h-screen text-gray-800 font-sans selection:bg-pink-100 flex overflow-hidden"
+      style={{
+        // Enable smooth scrolling for better UX
+        scrollBehavior: 'smooth',
+      } as React.CSSProperties}
+    >
       
       {/* 
         GLOBAL STYLESHEET
@@ -292,7 +341,7 @@ const App: React.FC = () => {
           backface-visibility: hidden;
         }
         .blob-btn:hover {
-          transform: translateY(-2px); /* Subtle lift only */
+          /* transform: translateY(-2px); Disabled global hover transform */
           filter: brightness(1.02);
         }
         .blob-btn:active {
@@ -307,7 +356,7 @@ const App: React.FC = () => {
             transition: all 0.2s ease-out;
         }
         .border-reaction:hover, .border-reaction:focus-within {
-            transform: translateY(-2px);
+            /* transform: translateY(-2px); Disabled global hover transform */
             box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
         }
         
@@ -319,7 +368,7 @@ const App: React.FC = () => {
              transition: all 0.2s ease-out;
         }
         .border-subtle:hover {
-             transform: translateY(-1px);
+             /* transform: translateY(-1px); Disabled global hover transform */
              box-shadow: 0 4px 12px rgba(0,0,0,0.05);
         }
         
@@ -344,6 +393,20 @@ const App: React.FC = () => {
         }
         .animate-fadeInUp {
           animation: fadeInUp 0.4s ease-out forwards;
+        }
+        
+        @keyframes scaleIn {
+          from {
+            opacity: 0;
+            transform: scale(0.9);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+        .animate-scaleIn {
+          animation: scaleIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
         
         @keyframes texture-slide {
@@ -381,6 +444,118 @@ const App: React.FC = () => {
         .rotate-y-180 { transform: rotateY(180deg); }
         .shadow-depth { box-shadow: 0 10px 40px -10px rgba(0,0,0,0.05), 0 25px 50px -12px rgba(0,0,0,0.1); }
         
+        /* ============================================
+           DEPTH SYSTEM - Shadow Classes
+           ============================================ */
+        /* L0 Flat: No shadow */
+        .shadow-l0 {
+          box-shadow: none;
+        }
+        
+        /* L1 Grounded: Cards, Panels, Inputs */
+        .shadow-l1 {
+          box-shadow: var(--shadow-1);
+        }
+        
+        /* L2 Raised: Hover States, Active Elements */
+        .shadow-l2 {
+          box-shadow: var(--shadow-2);
+        }
+        
+        /* L3 Floating: Modals, Toasts, Sticky Nav */
+        .shadow-l3 {
+          box-shadow: var(--shadow-3);
+        }
+        
+        /* Glass/Floating: Special case for floating controls */
+        .shadow-glass {
+          box-shadow: var(--shadow-glass);
+        }
+        
+        /* Inset Shadows: Pressed/Depressed States */
+        .shadow-inset-1 {
+          box-shadow: var(--shadow-inset-1);
+        }
+        
+        .shadow-inset-2 {
+          box-shadow: var(--shadow-inset-2);
+        }
+        
+        .shadow-inset-3 {
+          box-shadow: var(--shadow-inset-3);
+        }
+        
+        /* Interactive shadow transitions */
+        .shadow-interactive {
+          transition: box-shadow var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+        }
+        
+        .shadow-interactive:hover {
+          /* transform: translateY(-2px); Disabled global hover transform */
+        }
+        
+        /* Prevent hover transforms on cards without shadow-interactive class */
+        [data-component="card"]:not(.shadow-interactive):hover {
+          transform: none !important;
+        }
+        
+        /* Disable hover transforms on containers and non-interactive elements */
+        div.group:hover:not(.shadow-interactive):not(button):not([role="button"]):not(a),
+        div.group:hover:not(.shadow-interactive):not(button):not([role="button"]):not(a) > div,
+        div.shadow-l1:hover:not(.shadow-interactive),
+        div.shadow-l2:hover:not(.shadow-interactive),
+        div.shadow-l3:hover:not(.shadow-interactive),
+        section:hover:not(.shadow-interactive),
+        main:hover:not(.shadow-interactive) {
+          transform: none !important;
+        }
+        /* Re-enable transforms only for explicitly interactive elements and active states */
+        .shadow-interactive:hover,
+        .blob-btn:active,
+        button:active,
+        [role="button"]:active,
+        a:active {
+          transform: initial !important;
+        }
+        
+        .shadow-interactive-l1:hover {
+          box-shadow: var(--shadow-2);
+        }
+        
+        .shadow-interactive-l2:hover {
+          box-shadow: var(--shadow-3);
+        }
+        
+        .shadow-interactive-l3:hover {
+          box-shadow: var(--shadow-3);
+        }
+        
+        /* Active state - return to ground */
+        .shadow-interactive:active {
+          transform: translateY(0);
+        }
+        
+        /* Inset interactive states - pressed appearance */
+        .shadow-inset-interactive {
+          transition: box-shadow var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+        }
+        
+        .shadow-inset-interactive:active {
+          transform: translateY(1px);
+        }
+        
+        .shadow-inset-interactive-1:active {
+          box-shadow: var(--shadow-inset-1);
+        }
+        
+        .shadow-inset-interactive-2:active {
+          box-shadow: var(--shadow-inset-2);
+        }
+        
+        .shadow-inset-interactive-3:active {
+          box-shadow: var(--shadow-inset-3);
+        }
+        
         /* Utilities */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -393,21 +568,63 @@ const App: React.FC = () => {
         /* 4. ACCESSIBILITY & FOCUS */
         *:focus-visible {
             outline: none;
-            /* Soft, diffused glow instead of hard ring */
-            box-shadow: 0 0 0 4px rgba(255, 71, 133, 0.3);
+            /* Enhanced focus ring with better visibility */
+            box-shadow: 0 0 0 3px rgba(255, 71, 133, 0.25), 0 0 0 1px rgba(255, 71, 133, 0.5);
             border-radius: 4px; /* Fallback */
+            transition: box-shadow 0.15s ease-out;
         }
-        button:focus-visible, input:focus-visible, a:focus-visible {
+        button:focus-visible, input:focus-visible, a:focus-visible, [role="button"]:focus-visible {
             border-radius: inherit;
+        }
+        /* Remove focus ring for mouse users, keep for keyboard */
+        *:focus:not(:focus-visible) {
+            outline: none;
+            box-shadow: none;
+        }
+
+        /* Smooth scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Better selection colors */
+        ::selection {
+            background-color: rgba(255, 71, 133, 0.2);
+            color: inherit;
+        }
+        ::-moz-selection {
+            background-color: rgba(255, 71, 133, 0.2);
+            color: inherit;
+        }
+        
+        /* Enhanced focus states */
+        *:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 71, 133, 0.25), 0 0 0 1px rgba(255, 71, 133, 0.5);
+            border-radius: 4px;
+            transition: box-shadow 0.15s ease-out;
+        }
+        button:focus-visible, input:focus-visible, a:focus-visible, [role="button"]:focus-visible {
+            border-radius: inherit;
+        }
+        /* Remove focus ring for mouse users, keep for keyboard */
+        *:focus:not(:focus-visible) {
+            outline: none;
+            box-shadow: none;
         }
 
         /* 5. REDUCED MOTION */
         @media (prefers-reduced-motion: reduce) {
             *, ::before, ::after {
-                animation-duration: 0.01ms;
-                animation-iteration-count: 1;
-                transition-duration: 0.01ms;
-                scroll-behavior: auto;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            /* Disable parallax and complex animations */
+            [data-component="interactive-background"] * {
+                animation: none !important;
+                transition: none !important;
             }
         }
       `}</style>
@@ -462,13 +679,27 @@ const App: React.FC = () => {
         />
       )}
 
+      {/* Scroll to Top Button - Only show when not in StyleGuide mode */}
+      {viewMode !== 'styleguide' && <ScrollToTop />}
+
+      {/* Keyboard Shortcuts Help */}
+      {viewMode !== 'styleguide' && <KeyboardShortcuts />}
+
+      {/* Confetti Celebration */}
+      {viewMode !== 'styleguide' && <Confetti trigger={showConfetti} />}
+
       {/* Global Toast - Only show when not in StyleGuide mode */}
       {viewMode !== 'styleguide' && activeToast && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[110] animate-fadeInUp">
+          <div 
+            className="fixed bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-[110] px-4 w-full max-w-sm md:max-w-md"
+            role="region"
+            aria-label="Notifications"
+          >
               <Toast 
                 title={activeToast.title} 
                 message={activeToast.message} 
                 type={activeToast.type}
+                onClose={() => setActiveToast(null)}
               />
           </div>
       )}
@@ -476,7 +707,14 @@ const App: React.FC = () => {
       {/* 
         MAIN CONTENT AREA 
       */}
-      <main id="main-content" data-component="main-content" className="flex-1 p-6 md:p-12 lg:p-16 min-h-screen relative overflow-y-auto no-scrollbar w-full">
+      <main 
+        id="main-content" 
+        data-component="main-content" 
+        className="flex-1 p-4 sm:p-6 md:p-12 lg:p-16 min-h-screen relative overflow-y-auto no-scrollbar w-full"
+        style={{
+          viewTransitionName: 'main-content',
+        }}
+      >
         
         {/* Dynamic Header */}
         <div className="max-w-7xl mx-auto">
@@ -485,8 +723,8 @@ const App: React.FC = () => {
 
         {/* CONTENT SWITCHER */}
         <Suspense fallback={
-            <div className="flex flex-col items-center justify-center min-h-[50vh] animate-pulse">
-                <i className="fas fa-circle-notch fa-spin text-4xl text-[var(--primary)] mb-4"></i>
+            <div className="flex flex-col items-center justify-center min-h-[50vh]" role="status" aria-live="polite" aria-label="Loading">
+                <div className="w-12 h-12 border-4 border-[var(--primary)] border-t-transparent rounded-full animate-spin mb-4" aria-hidden="true"></div>
                 <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Loading Module...</span>
             </div>
         }>
@@ -496,8 +734,16 @@ const App: React.FC = () => {
         <div className="max-w-7xl mx-auto">
           {viewMode === 'store' && (
             <>
-              <div key={`${filterMode}-${cardShape}`} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-8 pb-20">
-                {filteredProducts.length > 0 ? (
+              <div key={`${filterMode}-${cardShape}`} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-6 md:gap-8 pb-20">
+                {isLoading ? (
+                  // Loading skeleton states
+                  Array.from({ length: 8 }).map((_, index) => (
+                    <ProductCardSkeleton 
+                      key={`skeleton-${index}`}
+                      aspectRatio={cardShape}
+                    />
+                  ))
+                ) : filteredProducts.length > 0 ? (
                     filteredProducts.map((product, index) => (
                       <ProductCard 
                         key={product.id}
@@ -542,11 +788,27 @@ const App: React.FC = () => {
           
           {viewMode === 'deliveries' && (
             <div className="animate-fadeInUp max-w-4xl pb-20">
-              <div className="space-y-6">
-                  {MOCK_ORDERS.map((order) => (
-                    <OrderCard key={order.id} order={order} />
+              {isLoading ? (
+                <div className="space-y-6">
+                  {Array.from({ length: 3 }).map((_, index) => (
+                    <OrderCardSkeleton key={`order-skeleton-${index}`} />
                   ))}
-              </div>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {MOCK_ORDERS.map((order, index) => (
+                    <OrderCard 
+                      key={order.id} 
+                      order={order}
+                      style={{
+                        animation: `fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards`,
+                        animationDelay: `${index * 100}ms`,
+                        opacity: 0
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>

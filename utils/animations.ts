@@ -148,6 +148,33 @@ export const getAnimation = (
 };
 
 /**
+ * Get stagger delay for list animations
+ */
+export const getStaggerDelay = (index: number, baseDelay: number = 50): number => {
+  return index * baseDelay;
+};
+
+/**
+ * Create staggered animation styles
+ */
+export const createStaggeredAnimation = (
+  count: number,
+  baseDelay: number = 50,
+  animationName: string = 'fadeInUp'
+): string => {
+  return Array.from({ length: count })
+    .map((_, i) => {
+      const delay = getStaggerDelay(i, baseDelay);
+      return `.stagger-${i} {
+        animation: ${animationName} 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        animation-delay: ${delay}ms;
+        opacity: 0;
+      }`;
+    })
+    .join('\n');
+};
+
+/**
  * Common animation presets
  */
 export const animations = {

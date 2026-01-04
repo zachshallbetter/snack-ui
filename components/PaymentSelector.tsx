@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
-import { Label } from './Typography';
+import { Label } from './ui/Typography';
 import { ToggleGroup } from './ToggleGroup';
+import { Icon } from './ui/Icon';
 
 export interface PaymentMethod {
   id: string;
@@ -44,7 +45,7 @@ export const PaymentSelector: React.FC<PaymentSelectorProps> = ({
       value: method.id,
       label: (
         <div className="flex flex-col items-center justify-center gap-1">
-          <i className={`${method.icon} ${method.id === 'google' && selectedId === method.id ? 'text-blue-500' : ''}`}></i>
+          <Icon name={method.icon} size="md" className={method.id === 'google' && selectedId === method.id ? 'text-blue-500' : ''} aria-hidden="true" />
           <span className="text-[9px] font-bold uppercase tracking-wide scale-90">{method.label}</span>
         </div>
       )

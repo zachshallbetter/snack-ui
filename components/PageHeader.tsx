@@ -1,5 +1,5 @@
-import React from 'react';
-import { Display, Label } from './Typography';
+import React, { memo } from 'react';
+import { Display, Label } from './ui/Typography';
 
 interface PageHeaderProps {
   section: string;
@@ -10,7 +10,7 @@ interface PageHeaderProps {
   className?: string;
 }
 
-export const PageHeader: React.FC<PageHeaderProps> = ({ 
+export const PageHeader: React.FC<PageHeaderProps> = memo(({ 
   section, 
   title, 
   count = 0, 
@@ -29,12 +29,12 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   const t = themeStyles[colorTheme];
 
   return (
-    <div data-component="page-header" className={`mb-12 ${className}`}>
+    <div data-component="page-header" className={`mb-8 md:mb-12 ${className}`}>
         <Label className={`mb-2 block ${t.label} opacity-80`}>{section}</Label>
-        <Display className="mb-4">{title}</Display>
+        <Display className="mb-3 md:mb-4">{title}</Display>
         
-        <div className="flex items-center gap-4">
-            <div className={`h-1.5 w-16 rounded-full ${t.bar}`}></div>
+        <div className="flex items-center gap-3 md:gap-4">
+            <div className={`h-1.5 w-12 md:w-16 rounded-full ${t.bar}`}></div>
             {count !== undefined && (
                 <span className={`text-[10px] font-black uppercase tracking-[0.2em] ${t.text} bg-white px-2 py-1 rounded-lg shadow-sm border border-gray-100`}>
                     {count} {countLabel}
@@ -43,4 +43,6 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         </div>
     </div>
   );
-};
+});
+
+PageHeader.displayName = 'PageHeader';

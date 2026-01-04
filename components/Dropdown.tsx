@@ -1,5 +1,7 @@
 import React, { useState, useRef, memo, useCallback, useMemo } from 'react';
 import { Surface } from './ui/Surface';
+import { Button } from './ui/Button';
+import { Icon } from './ui/Icon';
 import { useClickOutside } from '../hooks/useClickOutside';
 import { useKeyboardNavigation } from '../hooks/useKeyboardNavigation';
 import { useEscapeKey } from '../hooks/useEscapeKey';
@@ -114,10 +116,14 @@ export const Dropdown: React.FC<DropdownProps> = memo(({
           className={`
             absolute z-[var(--z-dropdown)] min-w-[240px] p-[var(--space-sm)]
             animate-fadeInUp overflow-hidden outline-none
+            transition-all duration-[var(--duration-base)] ease-[var(--ease-out)]
             ${positionClass}
           `}
           padding="p-[var(--space-sm)]"
           onKeyDown={handleKeyDown}
+          style={{
+            animation: 'fadeInUp 0.2s ease-out',
+          }}
         >
           <div 
             id="dropdown-menu"
@@ -153,15 +159,18 @@ export const DropdownItem: React.FC<DropdownItemProps> = memo(({
   colorClass = 'text-gray-500', 
   bgClass = '' 
 }) => (
-    <button
+    <Button
       onClick={onClick}
       role="menuitem"
-      className={`w-full px-[var(--space-md)] py-[var(--space-sm)] text-left text-[10px] font-black transition-colors uppercase tracking-widest flex items-center gap-[var(--space-md)] rounded-xl focus:ring-2 focus:ring-pink-200 focus:outline-none cursor-pointer
-          ${isActive ? bgClass : 'hover:bg-gray-50'} ${isActive ? 'text-white' : colorClass}`}
+      variant="ghost"
+      size="sm"
+      icon={icon}
+      iconPosition="left"
+      className={`w-full px-[var(--space-md)] py-[var(--space-sm)] text-left text-[10px] font-black transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] uppercase tracking-widest rounded-xl focus:ring-2 focus:ring-pink-200 focus:outline-none touch-manipulation
+          ${isActive ? bgClass : 'hover:bg-gray-50'} ${isActive ? 'text-white' : colorClass} active:scale-95`}
     >
-       {icon && <i className={`fas ${icon} text-sm w-4 text-center`}></i>}
        <span className="mt-0.5">{label}</span>
-    </button>
+    </Button>
 ));
 
 DropdownItem.displayName = 'DropdownItem';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { HeadingL, Lead } from './Typography';
+import { HeadingL, Lead } from './ui/Typography';
 
 interface SectionHeaderProps {
   title: string;

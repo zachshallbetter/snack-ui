@@ -1,9 +1,10 @@
-import React, { useState, useRef, useMemo, useCallback, ReactNode, memo } from 'react';
+import React, { useState, useRef, useMemo, useCallback, ReactNode, memo, useId } from 'react';
 import { Surface } from './Surface';
+import { Button } from './Button';
+import { Icon } from './Icon';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { useSelect } from '../../hooks/useSelect';
-import { IconButton } from '../IconButton';
-import { Label, Caption } from '../Typography';
+import { Label, Caption } from './Typography';
 
 export interface SelectOption {
   value: string | number;
@@ -156,33 +157,54 @@ export const Select = memo(({
     setSearchQuery(e.target.value);
   }, [setSearchQuery]);
 
+  const selectId = useId();
+  const errorId = error ? `${selectId}-error` : undefined;
+
   return (
     <div ref={selectRef} className={`relative ${className}`}>
       {label && (
-        <Label className="mb-2 block">{label}</Label>
+        <Label className="mb-2 block" htmlFor={selectId}>{label}</Label>
       )}
 
       {/* Trigger Button */}
       <button
         onClick={handleToggle}
         disabled={disabled}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' && !isOpen) {
+            e.preventDefault();
+            handleToggle();
+          } else if (e.key === 'Escape' && isOpen) {
+            e.preventDefault();
+            setIsOpen(false);
+            setSearchQuery('');
+          }
+        }}
         className={`
           w-full ${sizeClasses[size]} px-[var(--space-md)] pr-[var(--space-lg)]
-          bg-white border rounded-[var(--radius-sm)]
+          bg-white rounded-[var(--radius-sm)]
           flex items-center justify-between
-          transition-all duration-[var(--duration-base)]
-          ${error ? 'border-red-300 bg-red-50' : 'border-gray-200 hover:border-gray-300'}
-          ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
-          ${isOpen ? 'ring-2 ring-[var(--primary)] ring-offset-1' : ''}
+          transition-all duration-[var(--duration-base)] ease-[var(--ease-out)]
+          ${error ? 'bg-red-50 focus-visible:ring-2 focus-visible:ring-red-300' : 'focus-visible:ring-2 focus-visible:ring-[var(--primary)]'}
+          ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer touch-manipulation active:scale-[0.98]'}
+          ${isOpen ? 'ring-2 ring-[var(--primary)] ring-offset-1 shadow-md' : ''}
         `}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={label || 'Select option'}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={errorId}
+        id={selectId}
       >
         <span className={`flex-1 text-left truncate ${!isValueSelected ? 'text-gray-400' : 'text-gray-900'}`}>
           {selectedLabel}
         </span>
-        <i className={`fas fa-chevron-down text-xs text-gray-400 transition-transform duration-[var(--duration-base)] ${isOpen ? 'rotate-180' : ''}`}></i>
+        <Icon 
+          name="fa-chevron-down" 
+          size="sm" 
+          className={`text-gray-400 transition-transform duration-[var(--duration-base)] ease-[var(--ease-spring)] ${isOpen ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
       </button>
 
       {/* Dropdown Menu */}
@@ -194,8 +216,13 @@ export const Select = memo(({
             absolute z-[var(--z-dropdown)] w-full mt-2
             bg-white rounded-[var(--radius-md)]
             overflow-hidden
+            animate-fadeInUp
+            transition-all duration-[var(--duration-base)] ease-[var(--ease-spring)]
           `}
           padding="p-0"
+          style={{
+            animation: 'fadeInUp 0.2s ease-out',
+          }}
         >
           {/* Search Input */}
           {searchable && (
@@ -206,7 +233,7 @@ export const Select = memo(({
                 value={searchQuery}
                 onChange={handleSearchChange}
                 placeholder="Search options..."
-                className="w-full px-[var(--space-sm)] py-[var(--space-sm)] text-sm border border-gray-200 rounded-[var(--radius-sm)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                className="w-full px-[var(--space-sm)] py-[var(--space-sm)] text-sm rounded-[var(--radius-sm)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus-visible:ring-offset-1 transition-all duration-[var(--duration-base)] touch-manipulation bg-gray-50"
                 onClick={(e) => e.stopPropagation()}
               />
             </div>
@@ -261,10 +288,16 @@ export const Select = memo(({
 
       {/* Error/Help Text */}
       {error && (
-        <Caption className="mt-1 text-red-500 text-xs">{error}</Caption>
+        <Caption id={errorId} className="mt-1 text-red-500 text-xs flex items-center gap-1.5 animate-fadeInUp" role="alert" aria-live="polite">
+          <Icon name="fa-exclamation-circle" size="xs" aria-hidden="true" />
+          {error}
+        </Caption>
       )}
       {helpText && !error && (
-        <Caption className="mt-1 text-gray-400 text-xs">{helpText}</Caption>
+        <Caption className="mt-1 text-gray-400 text-xs flex items-center gap-1.5">
+          <Icon name="fa-info-circle" size="xs" aria-hidden="true" />
+          {helpText}
+        </Caption>
       )}
     </div>
   );
@@ -295,10 +328,12 @@ const SelectOption = memo(({
       disabled={option.disabled}
       className={`
         w-full px-[var(--space-md)] py-[var(--space-sm)] text-left text-sm
-        transition-colors duration-[var(--duration-base)]
+        transition-all duration-[var(--duration-base)] ease-[var(--ease-out)]
         flex items-center gap-[var(--space-sm)]
-        ${option.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-gray-50'}
+        min-h-[44px] touch-manipulation
+        ${option.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-gray-50 active:bg-gray-100'}
         ${isSelected ? 'bg-[var(--primary)]/10 text-[var(--primary)] font-medium' : 'text-gray-700'}
+        focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-1
       `}
       role="option"
       aria-selected={isSelected}
@@ -306,16 +341,17 @@ const SelectOption = memo(({
       {multiple && (
         <div className={`
           w-4 h-4 rounded border-2 flex items-center justify-center
-          ${isSelected ? 'bg-[var(--primary)] border-[var(--primary)]' : 'border-gray-300'}
+          transition-all duration-[var(--duration-base)] ease-[var(--ease-spring)]
+          ${isSelected ? 'bg-[var(--primary)] scale-110' : ''}
         `}>
           {isSelected && (
-            <i className="fas fa-check text-white text-[10px]"></i>
+            <Icon name="fa-check" size="xs" className="text-white animate-scaleIn" aria-hidden="true" />
           )}
         </div>
       )}
       <span className="flex-1">{option.label}</span>
       {isSelected && !multiple && (
-        <i className="fas fa-check text-[var(--primary)] text-xs"></i>
+        <Icon name="fa-check" size="sm" className="text-[var(--primary)] animate-scaleIn" aria-hidden="true" />
       )}
     </button>
   );

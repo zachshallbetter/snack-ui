@@ -1,4 +1,4 @@
-import React, { useState, useRef, ReactNode } from 'react';
+import React, { useState, useRef, ReactNode, useEffect } from 'react';
 import { Surface } from './Surface';
 import { useClickOutside } from '../../hooks/useClickOutside';
 
@@ -39,9 +39,18 @@ export const Tooltip: React.FC<TooltipProps> = ({
   contentClassName = '',
 }) => {
   const [isVisible, setIsVisible] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setIsReducedMotion(mediaQuery.matches);
+    
+    const handleChange = (e: MediaQueryListEvent) => setIsReducedMotion(e.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
 
   // Close tooltip when clicking outside (for accessibility)
   useClickOutside(tooltipRef, () => {
@@ -50,19 +59,33 @@ export const Tooltip: React.FC<TooltipProps> = ({
 
   const handleMouseEnter = () => {
     if (disabled) return;
-    setIsHovered(true);
+    const actualDelay = isReducedMotion ? 0 : delay;
     timeoutRef.current = setTimeout(() => {
       setIsVisible(true);
-    }, delay);
+    }, actualDelay);
   };
 
   const handleMouseLeave = () => {
-    setIsHovered(false);
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
     setIsVisible(false);
+  };
+
+  const handleFocus = () => {
+    if (disabled) return;
+    setIsVisible(true);
+  };
+
+  const handleBlur = () => {
+    setIsVisible(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && isVisible) {
+      setIsVisible(false);
+    }
   };
 
   // Position classes
@@ -88,6 +111,10 @@ export const Tooltip: React.FC<TooltipProps> = ({
       className={`relative inline-block ${className}`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      onKeyDown={handleKeyDown}
+      tabIndex={disabled ? -1 : 0}
     >
       {children}
       
@@ -97,12 +124,15 @@ export const Tooltip: React.FC<TooltipProps> = ({
             absolute z-[var(--z-tooltip)]
             ${positionClasses[position]}
             pointer-events-none
-            animate-fadeInUp
+            ${!isReducedMotion ? 'animate-fadeInUp' : ''}
+            transition-opacity ease-[var(--ease-out)]
           `}
           style={{
-            animationDuration: 'var(--duration-fast)',
+            transitionDuration: isReducedMotion ? '0ms' : 'var(--duration-fast)',
+            animationDuration: isReducedMotion ? '0ms' : 'var(--duration-fast)',
           }}
           role="tooltip"
+          aria-live="polite"
         >
           <Surface
             variant="default"

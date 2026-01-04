@@ -114,6 +114,8 @@ export type JustifyContent = 'start' | 'center' | 'end' | 'between' | 'around' |
  */
 export type Variant<T extends string> = T;
 
+import type React from 'react';
+
 /**
  * Polymorphic component props - allows component to render as different elements.
  */

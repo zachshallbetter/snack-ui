@@ -1,5 +1,5 @@
 import React, { memo, useMemo, useCallback } from 'react';
-import { IconButton } from '../IconButton';
+import { Button } from './Button';
 import { getPageNumbers, isValidPage } from '../../utils/pagination';
 
 export interface PaginationProps {
@@ -69,25 +69,25 @@ export const Pagination: React.FC<PaginationProps> = memo(({
     >
       {/* First Page */}
       {showFirstLast && (
-        <IconButton
+        <Button
           icon="fa-angle-double-left"
           size="sm"
           variant="ghost"
           onClick={() => handlePageClick(1)}
           disabled={currentPage === 1}
-          ariaLabel="First page"
+          aria-label="First page"
         />
       )}
 
       {/* Previous Page */}
       {showPrevNext && (
-        <IconButton
+        <Button
           icon="fa-chevron-left"
           size="sm"
           variant="ghost"
           onClick={() => handlePageClick(currentPage - 1)}
           disabled={currentPage === 1}
-          ariaLabel="Previous page"
+          aria-label="Previous page"
         />
       )}
 
@@ -109,51 +109,51 @@ export const Pagination: React.FC<PaginationProps> = memo(({
           const isActive = page === currentPage;
 
           return (
-            <button
+            <Button
               key={page}
               onClick={() => handlePageClick(page)}
               onKeyDown={(e) => handleKeyDown(e, page)}
+              variant={isActive ? 'success' : 'default'}
+              size="sm"
               className={`
-                min-w-[2rem] h-8 px-3 rounded-[var(--radius-sm)]
-                text-xs font-bold
-                transition-colors duration-[var(--duration-base)]
-                cursor-pointer
-                ${
-                  isActive
-                    ? 'bg-gray-900 text-white shadow-sm'
-                    : 'bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 border border-gray-200'
+                min-w-[2rem] h-8 px-3
+                transition-all duration-[var(--duration-base)] ease-[var(--ease-out)]
+                touch-manipulation
+                ${isActive 
+                  ? 'scale-105 shadow-sm' 
+                  : 'border border-gray-200 hover:border-[var(--primary)] hover:scale-105 active:scale-95'
                 }
               `}
               aria-label={`Page ${page}`}
               aria-current={isActive ? 'page' : undefined}
             >
               {page}
-            </button>
+            </Button>
           );
         })}
       </div>
 
       {/* Next Page */}
       {showPrevNext && (
-        <IconButton
+        <Button
           icon="fa-chevron-right"
           size="sm"
           variant="ghost"
           onClick={() => handlePageClick(currentPage + 1)}
           disabled={currentPage === totalPages}
-          ariaLabel="Next page"
+          aria-label="Next page"
         />
       )}
 
       {/* Last Page */}
       {showFirstLast && (
-        <IconButton
+        <Button
           icon="fa-angle-double-right"
           size="sm"
           variant="ghost"
           onClick={() => handlePageClick(totalPages)}
           disabled={currentPage === totalPages}
-          ariaLabel="Last page"
+          aria-label="Last page"
         />
       )}
     </nav>

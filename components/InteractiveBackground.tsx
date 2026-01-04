@@ -1,12 +1,23 @@
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export const InteractiveBackground: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
+
+  // Check for reduced motion preference
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setIsReducedMotion(mediaQuery.matches);
+    
+    const handleChange = (e: MediaQueryListEvent) => setIsReducedMotion(e.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || isReducedMotion) return;
 
     let rafId: number;
     
@@ -24,12 +35,12 @@ export const InteractiveBackground: React.FC = () => {
         });
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     return () => {
         window.removeEventListener('mousemove', handleMouseMove);
         if (rafId) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [isReducedMotion]);
 
   return (
     <div 
@@ -44,13 +55,15 @@ export const InteractiveBackground: React.FC = () => {
         {/* 
             Dynamic Spotlight 
             Follows mouse position to create subtle lighting depth.
+            Disabled when reduced motion is preferred.
         */}
         <div 
             className="absolute inset-0 transition-opacity duration-1000 ease-out"
             style={{
                 background: `radial-gradient(circle 800px at var(--mouse-x) var(--mouse-y), rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 100%)`,
-                opacity: 0.6,
-                mixBlendMode: 'overlay'
+                opacity: isReducedMotion ? 0.3 : 0.6,
+                mixBlendMode: 'overlay',
+                transition: isReducedMotion ? 'none' : 'opacity 1s ease-out',
             }}
         />
 

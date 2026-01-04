@@ -11,34 +11,35 @@
       :root {
         /* ============================================
            COLOR TOKENS
+           Redesigned for better harmony, accessibility, and visual hierarchy
            ============================================ */
         
-        /* Core Brand */
-        --primary: #FF4785; /* Punch */
+        /* Core Brand - Refined Magenta */
+        --primary: #E91E63; /* Vibrant but sophisticated magenta */
         
-        /* Vibrant Accents (Pop Palette) */
-        --cyan: #00E5FF;
-        --lime: #00FF94;
-        --banana: #FFD600;
-        --ultra: #D500F9;
-        --orange: #FF6D00;
+        /* Vibrant Accents - Cohesive Palette */
+        --cyan: #00BCD4; /* Refined cyan with better contrast */
+        --lime: #4CAF50; /* Balanced green, not overwhelming */
+        --banana: #FFC107; /* Warm golden yellow */
+        --ultra: #9C27B0; /* Rich purple/violet */
+        --orange: #FF5722; /* Vibrant coral-orange */
         
-        /* Utility Colors (Neutrals & Base) */
-        --blackberry: #111827; /* Dark text & surfaces */
-        --surface: #FFFFFF; /* White surfaces */
-        --canvas: #FAFAFA; /* Page background */
-        --overlay: #F3F4F6; /* Overlay backgrounds */
+        /* Utility Colors (Neutrals & Base) - Refined Scale */
+        --blackberry: #1A1A1A; /* Deep charcoal with subtle warmth */
+        --surface: #FFFFFF; /* Pure white surfaces */
+        --canvas: #F8F9FA; /* Soft off-white background */
+        --overlay: #E9ECEF; /* Subtle overlay with warm undertone */
         
-        /* Status Colors */
-        --status-error: #ef4444; /* red-500 */
-        --status-error-light: #fee2e2; /* red-100 */
-        --status-success: #10b981; /* emerald-500 */
-        --status-success-light: #d1fae5; /* emerald-100 */
-        --status-warning: #f59e0b; /* amber-500 */
-        --status-warning-light: #fef3c7; /* amber-100 */
-        --status-loading: #f59e0b; /* amber-500 - same as warning */
-        --status-info: #3b82f6; /* blue-500 */
-        --status-info-light: #dbeafe; /* blue-100 */
+        /* Status Colors - More Distinct & Meaningful */
+        --status-error: #DC3545; /* Clear, accessible red */
+        --status-error-light: #F8D7DA; /* Soft error background */
+        --status-success: #28A745; /* Fresh, positive green */
+        --status-success-light: #D4EDDA; /* Soft success background */
+        --status-warning: #FF9800; /* Warm, attention-grabbing orange */
+        --status-warning-light: #FFF3CD; /* Soft warning background */
+        --status-loading: #17A2B8; /* Distinct teal for loading states */
+        --status-info: #2196F3; /* Clear, informative blue */
+        --status-info-light: #D1ECF1; /* Soft info background */
         
         /* Input Ecology Tokens */
         --rail-idle: #cbd5e1; /* slate-300 */
@@ -61,11 +62,31 @@
         
         /* ============================================
            DEPTH TOKENS (Shadows)
+           Multi-shadow system: ambient + key light for realistic diffusion
            ============================================ */
-        --shadow-1: 0 10px 40px -10px rgba(0,0,0,0.05);  /* Level 1: Grounded */
-        --shadow-2: 0 20px 50px -12px rgba(0,0,0,0.1);   /* Level 2: Interactive */
-        --shadow-3: 0 35px 60px -15px rgba(0,0,0,0.2);   /* Level 3: Elevated */
-        --shadow-glass: 0 20px 40px -12px rgba(0,0,0,0.1); /* Floating controls */
+        /* L0 Flat: No shadow (backgrounds, base layer) */
+        --shadow-0: none;
+        
+        /* L1 Grounded: Cards, Panels, Inputs */
+        /* Ambient shadow (soft, wide) + Key light shadow (directional, closer) */
+        --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+        
+        /* L2 Raised: Hover States, Active Elements */
+        /* Larger ambient + more pronounced key light */
+        --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08);
+        
+        /* L3 Floating: Modals, Toasts, Sticky Nav */
+        /* Largest ambient + strongest key light for maximum elevation */
+        --shadow-3: 0 12px 24px rgba(0, 0, 0, 0.15), 0 4px 8px rgba(0, 0, 0, 0.1);
+        
+        /* Glass/Floating: Special case for floating controls */
+        --shadow-glass: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+        
+        /* Inset Shadows: Pressed/Depressed States */
+        /* Inset shadows create a recessed/pressed appearance */
+        --shadow-inset-1: inset 0 1px 2px rgba(0, 0, 0, 0.1), inset 0 1px 1px rgba(0, 0, 0, 0.06);
+        --shadow-inset-2: inset 0 2px 4px rgba(0, 0, 0, 0.12), inset 0 1px 2px rgba(0, 0, 0, 0.08);
+        --shadow-inset-3: inset 0 3px 6px rgba(0, 0, 0, 0.15), inset 0 2px 4px rgba(0, 0, 0, 0.1);
         
         /* ============================================
            TIMING TOKENS (Animation Durations)
@@ -144,6 +165,14 @@
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         background-color: var(--overlay);
         -webkit-font-smoothing: antialiased;
+      }
+      /* Remove borders from select elements globally */
+      select {
+        border: none;
+        outline: none;
+      }
+      select:focus {
+        outline: none;
       }
       /* Hide scrollbar for cleaner look */
       ::-webkit-scrollbar {

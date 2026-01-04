@@ -11,39 +11,40 @@ All design values (colors, spacing, shadows, etc.) are defined as CSS custom pro
 ### Brand Colors
 
 ```css
---primary: #FF4785;        /* Punch - Primary brand color */
+--primary: #E91E63;        /* Magenta - Primary brand color */
 ```
 
 ### Accent Colors
 
 ```css
---cyan: #00E5FF;           /* Cyan accent */
---lime: #00FF94;           /* Lime accent */
---banana: #FFD600;         /* Yellow accent */
---ultra: #D500F9;          /* Purple accent */
---orange: #FF6D00;         /* Orange accent */
+--cyan: #00BCD4;           /* Refined cyan accent */
+--lime: #4CAF50;           /* Balanced green accent */
+--banana: #FFC107;         /* Warm golden yellow accent */
+--ultra: #9C27B0;          /* Rich purple/violet accent */
+--orange: #FF5722;         /* Vibrant coral-orange accent */
 ```
 
 ### Neutral Colors
 
 ```css
---blackberry: #111827;     /* Dark text & surfaces */
---surface: #FFFFFF;        /* White surfaces */
---canvas: #FAFAFA;         /* Page background */
---overlay: #F3F4F6;        /* Overlay backgrounds */
+--blackberry: #1A1A1A;     /* Deep charcoal with subtle warmth */
+--surface: #FFFFFF;        /* Pure white surfaces */
+--canvas: #F8F9FA;         /* Soft off-white background */
+--overlay: #E9ECEF;        /* Subtle overlay with warm undertone */
 ```
 
 ### Status Colors
 
 ```css
---status-error: #ef4444;           /* red-500 */
---status-error-light: #fee2e2;      /* red-100 */
---status-success: #10b981;          /* emerald-500 */
---status-success-light: #d1fae5;    /* emerald-100 */
---status-warning: #f59e0b;          /* amber-500 */
---status-warning-light: #fef3c7;    /* amber-100 */
---status-info: #3b82f6;             /* blue-500 */
---status-info-light: #dbeafe;       /* blue-100 */
+--status-error: #DC3545;           /* Clear, accessible red */
+--status-error-light: #F8D7DA;     /* Soft error background */
+--status-success: #28A745;          /* Fresh, positive green */
+--status-success-light: #D4EDDA;   /* Soft success background */
+--status-warning: #FF9800;          /* Warm, attention-grabbing orange */
+--status-warning-light: #FFF3CD;   /* Soft warning background */
+--status-loading: #17A2B8;         /* Distinct teal for loading states */
+--status-info: #2196F3;            /* Clear, informative blue */
+--status-info-light: #D1ECF1;      /* Soft info background */
 ```
 
 ## Usage Guidelines
@@ -67,7 +68,7 @@ All design values (colors, spacing, shadows, etc.) are defined as CSS custom pro
 // ❌ Bad - Hardcoded colors
 <div className="bg-pink-500 text-white">
 <div className="text-red-500">
-<div style={{ backgroundColor: '#FF4785' }}>
+<div style={{ backgroundColor: '#E91E63' }}>
 ```
 
 ### When Tailwind Classes Are Acceptable
@@ -183,12 +184,16 @@ When migrating hardcoded colors to tokens:
 // Status colors
 'bg-red-500' → 'bg-[var(--status-error)]'
 'bg-emerald-500' → 'bg-[var(--status-success)]'
-'bg-amber-500' → 'bg-[var(--status-warning)]'
+'bg-orange-500' → 'bg-[var(--status-warning)]'
 'bg-blue-500' → 'bg-[var(--status-info)]'
+'bg-teal-500' → 'bg-[var(--status-loading)]'
 
 // Accent colors
 'bg-cyan-500' → 'bg-[var(--cyan)]'
+'bg-green-500' → 'bg-[var(--lime)]'
 'bg-yellow-400' → 'bg-[var(--banana)]'
+'bg-purple-600' → 'bg-[var(--ultra)]'
+'bg-orange-600' → 'bg-[var(--orange)]'
 ```
 
 ## Future Enhancements
@@ -201,7 +206,7 @@ The token system is designed to support dark mode. Future implementation:
 @media (prefers-color-scheme: dark) {
   :root {
     --surface: #1f2937;
-    --canvas: #111827;
+    --canvas: #1A1A1A;
     --blackberry: #f9fafb;
     /* ... */
   }
@@ -214,8 +219,8 @@ Multiple theme variants can be supported by switching token values:
 
 ```css
 [data-theme="ocean"] {
-  --primary: #00E5FF;
-  --accent: #0066CC;
+  --primary: #00BCD4;
+  --accent: #006064;
 }
 ```
 

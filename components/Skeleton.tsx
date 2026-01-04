@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 export type SkeletonVariant = 'rect' | 'circle' | 'text' | 'card' | 'avatar' | 'line';
 export type SkeletonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -29,6 +29,16 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   variant = 'rect',
   size = 'md'
 }) => {
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setIsReducedMotion(mediaQuery.matches);
+    
+    const handleChange = (e: MediaQueryListEvent) => setIsReducedMotion(e.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
   // Size presets
   const sizePresets: Record<SkeletonVariant, Record<SkeletonSize, { width: string; height: string }>> = {
     rect: {
@@ -90,7 +100,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
     line: 'rounded-[var(--radius-xs)]',
   };
 
-  const baseClasses = "bg-gray-100 animate-pulse relative overflow-hidden";
+  const baseClasses = `bg-gray-100 relative overflow-hidden ${isReducedMotion ? '' : 'animate-pulse'}`;
   const roundedClass = radiusClasses[variant];
   
   return (
@@ -100,20 +110,30 @@ export const Skeleton: React.FC<SkeletonProps> = ({
       style={{ 
         width: finalWidth, 
         height: finalHeight,
-        animationDuration: 'var(--duration-slower)',
+        animationDuration: isReducedMotion ? '0.01ms' : 'var(--duration-slower)',
       }}
+      aria-label="Loading"
+      aria-live="polite"
     >
-      {/* Shimmer Effect - using token-based duration */}
-      <div 
-        className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent"
-        style={{
-          animation: `shimmer var(--duration-slower) ease-in-out infinite`,
-        }}
-      />
+      {/* Shimmer Effect - using token-based duration, disabled for reduced motion */}
+      {!isReducedMotion && (
+        <div 
+          className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent"
+          style={{
+            animation: `shimmer var(--duration-slower) ease-in-out infinite`,
+          }}
+          aria-hidden="true"
+        />
+      )}
       <style>{`
         @keyframes shimmer {
           0% { transform: translateX(-100%); }
           100% { transform: translateX(100%); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          @keyframes shimmer {
+            0%, 100% { transform: translateX(0); }
+          }
         }
       `}</style>
     </div>

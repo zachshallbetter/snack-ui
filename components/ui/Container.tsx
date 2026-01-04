@@ -37,13 +37,13 @@ export const Container: React.FC<ContainerProps> = ({
     full: 'max-w-full',
   };
 
-  // Padding mapping using spacing tokens
+  // Padding mapping using spacing tokens with responsive design
   const paddingClasses: Record<ContainerPadding, string> = {
     none: 'px-0 py-0',
-    sm: 'px-4 py-4', // var(--space-sm)
-    md: 'px-6 py-6', // var(--space-md) 
-    lg: 'px-8 py-8', // var(--space-lg)
-    xl: 'px-12 py-12', // var(--space-xl)
+    sm: 'px-4 py-4 sm:px-6 sm:py-6', // Responsive padding
+    md: 'px-4 py-4 sm:px-6 sm:py-6 md:px-8 md:py-8', // Responsive padding
+    lg: 'px-6 py-6 sm:px-8 sm:py-8 md:px-12 md:py-12', // Responsive padding
+    xl: 'px-6 py-6 sm:px-8 sm:py-8 md:px-12 md:py-12 lg:px-16 lg:py-16', // Responsive padding
   };
 
   return (

@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, memo } from 'react';
-import { Label, Caption } from '../Typography';
-import { FormField } from './FormField';
+import { Label, Caption } from './Typography';
+import { FormField } from '../FormField';
+import { Checkbox } from './Checkbox';
 
 export interface CheckboxOption {
   value: string | number;
@@ -92,14 +93,15 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = memo(({
     onChange(newValues);
   }, [currentValues, onChange, min, max]);
 
-  // Size classes - memoized
-  const sizeClasses = useMemo(() => ({
-    sm: 'w-4 h-4 text-xs',
-    md: 'w-5 h-5 text-sm',
-    lg: 'w-6 h-6 text-base',
-  }), []);
-
-  const checkboxSize = useMemo(() => sizeClasses[size], [sizeClasses, size]);
+  // Size mapping for Checkbox primitive
+  const checkboxSize = useMemo(() => {
+    const sizeMap: Record<'sm' | 'md' | 'lg', 'sm' | 'md' | 'lg'> = {
+      sm: 'sm',
+      md: 'md',
+      lg: 'lg',
+    };
+    return sizeMap[size];
+  }, [size]);
 
   const content = (
     <div
@@ -120,66 +122,19 @@ export const CheckboxGroup: React.FC<CheckboxGroupProps> = memo(({
           (max !== undefined && currentValues.length >= max && !isChecked);
 
         return (
-          <label
+          <Checkbox
             key={option.value}
-            htmlFor={optionId}
-            className={`
-              flex items-start gap-[var(--space-sm)] cursor-pointer group
-              ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
-            `}
-          >
-            {/* Checkbox Input (Hidden) */}
-            <input
-              type="checkbox"
-              id={optionId}
-              name={name}
-              value={option.value}
-              checked={isChecked}
-              onChange={() => !isDisabled && handleChange(option.value)}
-              disabled={isDisabled}
-              className="sr-only"
-              aria-describedby={option.description ? `${optionId}-desc` : undefined}
-            />
-
-            {/* Custom Checkbox */}
-            <div className={`
-              ${checkboxSize} rounded-[var(--radius-sm)] border-2 flex items-center justify-center shrink-0 mt-0.5
-              transition-all duration-[var(--duration-base)]
-              ${isChecked 
-                ? 'border-[var(--primary)] bg-[var(--primary)]' 
-                : 'border-gray-300 bg-white group-hover:border-gray-400'
-              }
-              ${isDisabled ? 'cursor-not-allowed' : ''}
-            `}>
-              {isChecked && (
-                <i className="fas fa-check text-white text-[10px]"></i>
-              )}
-            </div>
-
-            {/* Label Content */}
-            <div className="flex-1 min-w-0">
-              <div className={`
-                font-medium
-                ${size === 'sm' ? 'text-xs' : size === 'lg' ? 'text-base' : 'text-sm'}
-                ${isChecked ? 'text-gray-900' : 'text-gray-700'}
-                ${isDisabled ? 'text-gray-400' : ''}
-              `}>
-                {option.label}
-              </div>
-              {option.description && (
-                <div
-                  id={`${optionId}-desc`}
-                  className={`
-                    mt-1
-                    ${size === 'sm' ? 'text-[10px]' : 'text-xs'}
-                    text-gray-500
-                  `}
-                >
-                  {option.description}
-                </div>
-              )}
-            </div>
-          </label>
+            id={optionId}
+            name={name}
+            checked={isChecked}
+            onChange={() => !isDisabled && handleChange(option.value)}
+            disabled={isDisabled}
+            size={checkboxSize}
+            variant="primary"
+            label={option.label}
+            description={option.description}
+            containerClassName={isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
+          />
         );
       })}
     </div>

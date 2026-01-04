@@ -6,8 +6,10 @@ import { BlobInput } from './BlobInput';
 import { PageHeader } from './PageHeader';
 import { EmptyState } from './EmptyState';
 import { QuantityStepper } from './QuantityStepper';
-import { Label, HeadingS } from './Typography';
+import { Label, HeadingS } from './ui/Typography';
 import { Surface } from './ui/Surface';
+import { Icon } from './ui/Icon';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -34,25 +36,37 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
+  // Use focus trap hook for better accessibility
+  useFocusTrap({
+    enabled: isOpen,
+    containerRef: drawerRef,
+    returnFocus: true,
+  });
+
   // Handle Open/Close Focus & Escape
   useEffect(() => {
     if (isOpen) {
         // Store the element that had focus before opening
         previousFocusRef.current = document.activeElement as HTMLElement;
         
-        // Trap focus inside (simplified version: just focus the close button)
+        // Focus the close button when drawer opens
         setTimeout(() => {
             closeButtonRef.current?.focus();
-        }, 50); // Small delay to allow render
+        }, 100); // Small delay to allow render
 
         const handleEsc = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') handleClose();
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                handleClose();
+            }
         };
         window.addEventListener('keydown', handleEsc);
         return () => window.removeEventListener('keydown', handleEsc);
     } else {
         // Return focus when closed
-        previousFocusRef.current?.focus();
+        if (previousFocusRef.current) {
+            previousFocusRef.current.focus();
+        }
     }
   }, [isOpen]);
 
@@ -72,34 +86,40 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       }, 300);
   }
 
-  // Determine visibility classes for Modal
-  const backdropClass = isOpen && !isClosing ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none delay-100';
+  // Determine visibility classes for Modal with smoother transitions
+  const backdropClass = isOpen && !isClosing 
+    ? 'opacity-100 pointer-events-auto' 
+    : 'opacity-0 pointer-events-none';
   const modalClass = isOpen && !isClosing 
       ? 'scale-100 opacity-100 translate-y-0' 
-      : 'scale-90 opacity-0 translate-y-20 pointer-events-none';
+      : 'scale-95 opacity-0 translate-y-8 pointer-events-none';
 
   return (
     <div 
         data-component="cart-drawer"
-        className={`fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 ${isOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+        className={`fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 transition-all duration-[var(--duration-slower)] ${isOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-title"
     >
       
-      {/* Backdrop */}
+      {/* Enhanced Backdrop */}
       <div 
-        className={`absolute inset-0 bg-gray-900/30 backdrop-blur-md transition-all duration-500 ease-out ${backdropClass}`}
+        className={`absolute inset-0 bg-gray-900/40 backdrop-blur-lg transition-all duration-[var(--duration-slower)] ease-[var(--ease-out)] ${backdropClass}`}
         onClick={handleClose}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') handleClose();
+        }}
         aria-hidden="true"
+        tabIndex={-1}
       />
 
-      {/* Modal Panel */}
+      {/* Modal Panel with smoother animation */}
       <div
         ref={drawerRef}
         className={`
             relative w-full max-w-lg max-h-[85vh]
-            transform transition-all duration-[var(--duration-slower)] ease-[var(--ease-bounce)]
+            transform transition-all duration-[var(--duration-slower)] ease-[var(--ease-spring)]
             ${modalClass}
         `}
       >
@@ -146,15 +166,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     action={
                         <button
                             onClick={handleClose}
-                            className="px-6 py-3 bg-white border border-gray-200 text-gray-600 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-gray-50 hover:border-gray-300 cursor-pointer transition-colors"
+                            className="min-h-[44px] px-6 py-3 bg-white border border-gray-200 text-gray-600 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-gray-50 hover:border-gray-300 focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-2 cursor-pointer transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] touch-manipulation"
                         >
                             Start Shopping
                         </button>
                     }
                 />
             ) : (
-                items.map((item) => (
-                    <div key={item.id} className="group relative flex gap-4 items-center bg-white rounded-[2rem] p-3 pr-4 border border-gray-100 shadow-sm hover:shadow-md hover:scale-[1.02] transition-all duration-300">
+                items.map((item, index) => (
+                    <div 
+                        key={item.id} 
+                        className="group relative flex gap-4 items-center bg-white rounded-[2rem] p-3 pr-4 border border-gray-100 shadow-sm hover:shadow-md hover:scale-[1.01] transition-all duration-[var(--duration-base)] ease-[var(--ease-out)]"
+                        style={{
+                            animation: `fadeInUp 0.4s ease-out forwards`,
+                            animationDelay: `${index * 50}ms`,
+                            opacity: 0
+                        }}
+                    >
                         {/* Image */}
                         <div className={`w-20 h-20 rounded-2xl ${item.color} flex items-center justify-center text-4xl shrink-0 shadow-inner relative overflow-hidden`}>
                             <TextureOverlay type="dots" opacity={0.15} />
@@ -188,10 +216,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                                 <button 
                                     onClick={() => onRemove(item.id)}
-                                    className="w-8 h-8 flex items-center justify-center rounded-full text-gray-300 hover:bg-red-50 hover:text-red-500 transition-colors"
+                                    className="min-w-[32px] min-h-[32px] w-8 h-8 flex items-center justify-center rounded-full text-gray-300 hover:bg-red-50 hover:text-red-500 focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] touch-manipulation"
                                     aria-label={`Remove ${item.name}`}
                                 >
-                                    <i className="fas fa-trash-alt text-xs"></i>
+                                    <Icon name="fa-trash-alt" size="xs" aria-hidden="true" />
                                 </button>
                             </div>
                         </div>
@@ -233,10 +261,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                 <button
                     onClick={onCheckout}
-                    className="w-full py-4 bg-gray-900 text-white rounded-2xl font-black text-sm uppercase tracking-[0.2em] hover:bg-[var(--primary)] shadow-xl shadow-gray-300 hover:shadow-pink-200 flex items-center justify-center gap-3 group transition-colors cursor-pointer active:scale-95"
+                    className="w-full min-h-[48px] py-4 bg-gray-900 text-white rounded-2xl font-black text-sm uppercase tracking-[0.2em] hover:bg-[var(--primary)] shadow-xl shadow-gray-300 hover:shadow-pink-200 flex items-center justify-center gap-3 group transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] cursor-pointer active:scale-95 focus-visible:ring-2 focus-visible:ring-pink-300 focus-visible:ring-offset-2 touch-manipulation"
                 >
                     <span>Checkout</span>
-                    <i className="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    <Icon name="fa-arrow-right" size="sm" className="group-hover:translate-x-1 transition-transform duration-[var(--duration-base)]" aria-hidden="true" />
                 </button>
             </div>
         )}

@@ -37,13 +37,13 @@ export const Divider: React.FC<DividerProps> = ({
   label,
   className = '',
 }) => {
-  // Spacing mapping using design tokens
+  // Spacing mapping using design tokens with responsive design
   const spacingClasses: Record<NonNullable<DividerProps['spacing']>, string> = {
     none: '',
-    sm: orientation === 'horizontal' ? 'my-2' : 'mx-2',
-    md: orientation === 'horizontal' ? 'my-4' : 'mx-4',
-    lg: orientation === 'horizontal' ? 'my-6' : 'mx-6',
-    xl: orientation === 'horizontal' ? 'my-8' : 'mx-8',
+    sm: orientation === 'horizontal' ? 'my-2 sm:my-3' : 'mx-2 sm:mx-3',
+    md: orientation === 'horizontal' ? 'my-3 sm:my-4 md:my-6' : 'mx-3 sm:mx-4 md:mx-6',
+    lg: orientation === 'horizontal' ? 'my-4 sm:my-6 md:my-8' : 'mx-4 sm:mx-6 md:mx-8',
+    xl: orientation === 'horizontal' ? 'my-6 sm:my-8 md:my-10' : 'mx-6 sm:mx-8 md:mx-10',
   };
 
   // Variant border styles

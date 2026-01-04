@@ -2,7 +2,7 @@ import React, { useState, KeyboardEvent, memo, useMemo, useCallback } from 'reac
 import { Card } from './ui/Card';
 import { TextureOverlay } from './TextureOverlay';
 import { IconButton } from './IconButton';
-import { HeadingS, Body, Label } from './Typography';
+import { HeadingS, Body, Label } from './ui/Typography';
 
 export interface CollectionCardProps {
   title: string;

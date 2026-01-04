@@ -1,7 +1,8 @@
 import React from 'react';
 import { Block } from './Block';
 
-import { HeadingXS, Label } from './Typography';
+import { HeadingXS, Label } from './ui/Typography';
+import { Icon } from './ui/Icon';
 
 interface AccountCardProps {
   name: string;
@@ -43,7 +44,7 @@ export const AccountCard: React.FC<AccountCardProps> = ({
                 onClick={onSettings}
                 className="w-8 h-8 rounded-full bg-gray-50 text-gray-400 hover:text-gray-900 hover:bg-gray-100 flex items-center justify-center transition-colors"
             >
-                <i className="fas fa-cog text-xs"></i>
+                <Icon name="fa-cog" size="xs" aria-hidden="true" />
             </button>
         )}
     </Block>

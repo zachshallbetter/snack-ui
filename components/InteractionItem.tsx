@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from './ui/Icon';
 
 export interface InteractionItemProps {
   icon: string;
@@ -15,7 +16,7 @@ export const InteractionItem: React.FC<InteractionItemProps> = ({
 }) => {
   return (
     <div className={`flex items-center gap-3 text-xs text-gray-600 ${className}`}>
-      <i className={`fas ${icon} text-gray-300 w-4 text-center`}></i>
+      <Icon name={icon} size="xs" className="text-gray-300 w-4 text-center" aria-hidden="true" />
       <span>
         {description ? (
           <>

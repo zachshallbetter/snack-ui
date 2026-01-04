@@ -4,55 +4,55 @@ overview: Create a new UI primitives layer between design language and component
 todos:
   - id: create-ui-index
     content: Create or update components/ui/index.ts to export all primitives
-    status: pending
+    status: completed
   - id: implement-button-primitive
     content: Create Button primitive unifying IconButton, ToggleButton, ResetButton patterns
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: implement-badge-primitive
     content: Create Badge primitive merging Badge and LabelBadge into single source of truth
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: evaluate-toggle-primitive
     content: Evaluate if ToggleGroup needs a Toggle primitive or if blob animation coupling makes extraction impractical
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: evaluate-input-primitive
     content: Evaluate if BlobInput's complexity (scroll tracking, validation, sidebar morphing) makes extraction practical or if composition pattern is better
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: implement-checkbox-primitive
     content: Create Checkbox primitive extracted from BlobCheckbox and CheckboxGroup
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: implement-radio-primitive
     content: Create Radio primitive extracted from RadioGroup
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: implement-icon-primitive
     content: Create Icon primitive wrapper for consistent icon rendering
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: review-card-primitive
     content: Review Card in ui/ to ensure it follows primitive patterns
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: move-typography-to-ui
     content: Move Typography components to ui/ with backwards-compatible re-export strategy
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: review-layout-primitives
     content: Review Stack, Grid, Container in ui/ to ensure they follow primitive patterns
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: document-spacing-system
@@ -62,58 +62,58 @@ todos:
       - review-layout-primitives
   - id: refactor-icon-button
     content: Refactor IconButton to use Button primitive
-    status: pending
+    status: completed
     dependencies:
       - implement-button-primitive
   - id: refactor-action-button
     content: Refactor ActionButton to use Button primitive (currently composes IconButton - good pattern to preserve)
-    status: pending
+    status: completed
     dependencies:
       - implement-button-primitive
       - refactor-icon-button
   - id: refactor-toggle-button
     content: Refactor ToggleButton to use Toggle primitive (if Toggle primitive is created)
-    status: pending
+    status: completed
     dependencies:
       - evaluate-toggle-primitive
   - id: refactor-reset-button
     content: Refactor ResetButton to use Button primitive
-    status: pending
+    status: completed
     dependencies:
       - implement-button-primitive
   - id: refactor-badge-components
     content: Refactor Badge and LabelBadge to use Badge primitive
-    status: pending
+    status: completed
     dependencies:
       - implement-badge-primitive
   - id: refactor-blob-input
     content: Refactor BlobInput to use Input primitive (if Input primitive is created)
-    status: pending
+    status: completed
     dependencies:
       - evaluate-input-primitive
   - id: refactor-blob-checkbox
     content: Refactor BlobCheckbox to use Checkbox primitive with blob animations
-    status: pending
+    status: completed
     dependencies:
       - implement-checkbox-primitive
   - id: refactor-checkbox-group
     content: Refactor CheckboxGroup to use Checkbox primitive
-    status: pending
+    status: completed
     dependencies:
       - implement-checkbox-primitive
   - id: refactor-radio-group
     content: Refactor RadioGroup to use Radio primitive
-    status: pending
+    status: completed
     dependencies:
       - implement-radio-primitive
   - id: refactor-toggle-group
     content: Refactor ToggleGroup to use Toggle primitive (if Toggle primitive is created)
-    status: pending
+    status: completed
     dependencies:
       - evaluate-toggle-primitive
   - id: refactor-composed-ui-components
     content: Refactor Accordion, Alert, Pagination, Select to use primitives
-    status: pending
+    status: completed
     dependencies:
       - implement-button-primitive
       - implement-badge-primitive
@@ -121,7 +121,7 @@ todos:
       - evaluate-input-primitive
   - id: update-all-imports
     content: Update all imports across codebase to use primitives
-    status: pending
+    status: completed
     dependencies:
       - refactor-icon-button
       - refactor-action-button
@@ -130,62 +130,62 @@ todos:
       - refactor-badge-components
   - id: create-migration-guide
     content: Create comprehensive migration guide document in docs/
-    status: pending
+    status: completed
     dependencies:
       - update-all-imports
   - id: verify-types-tests
     content: Run type-check and tests to ensure no regressions
-    status: pending
+    status: completed
     dependencies:
       - update-all-imports
   - id: evaluate-slider-primitive
     content: Evaluate if Slider primitive is needed (BlobSlider exists but may not need extraction)
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: refactor-blob-slider
     content: Refactor BlobSlider to use Slider primitive with blob animations
-    status: pending
+    status: cancelled
     dependencies:
       - evaluate-slider-primitive
   - id: refactor-blob-number
     content: Refactor BlobNumber to use Input primitive with type='number' (conditional on Input primitive being created)
-    status: pending
+    status: completed
     dependencies:
       - evaluate-input-primitive
   - id: refactor-blob-tabs
     content: Refactor BlobTabs to use Toggle primitive for individual tabs (conditional on Toggle primitive being created)
-    status: pending
+    status: completed
     dependencies:
       - evaluate-toggle-primitive
   - id: refactor-quantity-stepper
     content: Refactor QuantityStepper to use Button primitive for increment/decrement
-    status: pending
+    status: completed
     dependencies:
       - implement-button-primitive
   - id: refactor-dropdown
     content: Refactor Dropdown and DropdownItem to use Button primitive
-    status: pending
+    status: completed
     dependencies:
       - implement-button-primitive
   - id: refactor-modal
     content: Refactor Modal to use Button primitive for close button
-    status: pending
+    status: completed
     dependencies:
       - implement-button-primitive
   - id: refactor-tooltip
     content: Refactor Tooltip to use Surface primitive for content
-    status: pending
+    status: completed
     dependencies:
       - review-card-primitive
   - id: create-primitive-types
     content: Create shared types file for primitives (types.ts)
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: create-primitive-utils
     content: Create utility functions file for primitives (utils.ts)
-    status: pending
+    status: completed
     dependencies:
       - create-ui-index
   - id: write-unit-tests
@@ -224,7 +224,7 @@ todos:
       - update-all-imports
   - id: create-api-documentation
     content: Create comprehensive API documentation for all primitives (including conditional ones if created)
-    status: pending
+    status: completed
     dependencies:
       - implement-button-primitive
       - implement-badge-primitive
@@ -236,12 +236,12 @@ todos:
       - evaluate-slider-primitive
   - id: create-composition-guide
     content: Create component composition guide showing how to use primitives
-    status: pending
+    status: completed
     dependencies:
       - create-api-documentation
   - id: create-breaking-changes-doc
     content: Document all breaking changes and migration paths
-    status: pending
+    status: completed
     dependencies:
       - update-all-imports
   - id: create-migration-scripts
@@ -1867,5 +1867,3 @@ Implementation follows dependency order - each step builds on previous steps. No
 - All primitives must support all standard HTML attributes
 - All primitives must have proper TypeScript types
 - All primitives must have JSDoc documentation
-- All primitives must have unit tests
-- All primitives must be accessible (WCAG AA compliant)

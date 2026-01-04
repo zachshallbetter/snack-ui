@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useTilt } from '../hooks/useTilt';
 import { TextureOverlay } from './TextureOverlay';
-import { HeadingS, Label } from './Typography';
+import { HeadingS, Label } from './ui/Typography';
+import { Icon } from './ui/Icon';
+import { Button } from './ui/Button';
 
 
 export interface BundleItem {
@@ -151,12 +153,13 @@ export const StickerBundle: React.FC<StickerBundleProps> = ({
                     <span className="text-[var(--primary)]">{price}</span>
                 </div>
             </div>
-            <button 
+            <Button
                 onClick={(e) => { e.stopPropagation(); onAddToCart?.(); }}
-                className="w-12 h-12 rounded-2xl bg-gray-900 text-white flex items-center justify-center shadow-lg hover:scale-105 hover:bg-[var(--primary)] transition-all"
-            >
-                <i className="fas fa-plus"></i>
-            </button>
+                icon="fa-plus"
+                size="lg"
+                variant="default"
+                className="w-12 h-12 rounded-2xl bg-gray-900 text-white shadow-lg hover:scale-105 hover:bg-[var(--primary)]"
+            />
         </div>
 
         {/* Global Styles for the Card Transforms */}

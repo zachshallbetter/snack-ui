@@ -1,6 +1,7 @@
 import React from 'react';
-import { HeadingXS, Label } from './Typography';
-import { Badge } from './Badge';
+import { HeadingXS, Label } from './ui/Typography';
+import { Badge } from './ui/Badge';
+import { Icon } from './ui/Icon';
 
 interface ProgressBarProps {
   label: string;
@@ -35,7 +36,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         </div>
         <div className="flex items-center gap-2">
              <div className="w-8 h-8 rounded-full bg-gray-900 text-white flex items-center justify-center text-xs font-bold shadow-md">
-                 <i className="fas fa-bolt"></i>
+                 <Icon name="fa-bolt" size="sm" aria-hidden="true" />
              </div>
         </div>
       </div>

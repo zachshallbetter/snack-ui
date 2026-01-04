@@ -23,9 +23,9 @@ export const ColorSwatchButton: React.FC<ColorSwatchButtonProps> = ({
     <button
       data-component="color-swatch-button"
       className={`
-        rounded-full border-2 transition-all duration-300
+        rounded-full transition-all duration-300
         ${sizeClasses[size]}
-        ${isActive ? 'border-gray-900 scale-125 shadow-md' : 'border-transparent hover:scale-110 opacity-60 hover:opacity-100'}
+        ${isActive ? 'scale-125 shadow-md' : 'hover:scale-110 opacity-60 hover:opacity-100'}
         ${className}
       `}
       style={{ backgroundColor: color }}

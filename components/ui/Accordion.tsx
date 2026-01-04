@@ -1,7 +1,8 @@
-import React, { ReactNode, memo, useCallback } from 'react';
+import React, { ReactNode, memo, useCallback, useEffect, useState } from 'react';
 import { Surface } from './Surface';
-import { IconButton } from '../IconButton';
-import { Label } from '../Typography';
+import { Button } from './Button';
+import { Icon } from './Icon';
+import { Label } from './Typography';
 import { useAccordion } from '../../hooks/useAccordion';
 
 export interface AccordionItem {
@@ -48,6 +49,17 @@ export const Accordion: React.FC<AccordionProps> = memo(({
   className = '',
   onItemToggle,
 }) => {
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setIsReducedMotion(mediaQuery.matches);
+    
+    const handleChange = (e: MediaQueryListEvent) => setIsReducedMotion(e.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
   // Use accordion hook for state management
   const { isOpen, toggle } = useAccordion({
     items,
@@ -95,9 +107,10 @@ export const Accordion: React.FC<AccordionProps> = memo(({
               disabled={isDisabled}
               className={`
                 w-full flex items-center justify-between p-[var(--space-md)]
-                transition-colors duration-[var(--duration-base)]
-                ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50 cursor-pointer'}
-                focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:ring-inset
+                transition-colors duration-[var(--duration-base)] ease-[var(--ease-out)]
+                min-h-[44px] touch-manipulation
+                ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50 active:bg-gray-100 cursor-pointer'}
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-inset focus-visible:ring-offset-2
               `}
               aria-expanded={itemIsOpen}
               aria-controls={`accordion-content-${item.id}`}
@@ -105,22 +118,23 @@ export const Accordion: React.FC<AccordionProps> = memo(({
             >
               <div className="flex items-center gap-3">
                 {item.icon && (
-                  <i className={`fas ${item.icon} text-gray-400`}></i>
+                  <Icon name={item.icon} size="md" className="text-gray-400" aria-hidden="true" />
                 )}
                 <Label className="text-left font-bold text-gray-900">
                   {item.title}
                 </Label>
               </div>
 
-              <IconButton
+              <Button
                 icon="fa-chevron-down"
                 size="sm"
                 variant="ghost"
                 className={`
-                  transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)]
+                  transition-transform duration-[var(--duration-base)] ease-[var(--ease-spring)]
                   ${itemIsOpen ? 'rotate-180' : ''}
                 `}
                 aria-hidden="true"
+                tabIndex={-1}
               />
             </button>
 
@@ -129,9 +143,12 @@ export const Accordion: React.FC<AccordionProps> = memo(({
               id={`accordion-content-${item.id}`}
               className={`
                 overflow-hidden
-                transition-all duration-[var(--duration-slow)] ease-[var(--ease-out)]
+                transition-all ease-[var(--ease-out)]
                 ${itemIsOpen ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0'}
               `}
+              style={{
+                transitionDuration: isReducedMotion ? '0ms' : 'var(--duration-slow)',
+              }}
             >
               <div className="p-[var(--space-md)] pt-0 border-t border-gray-100">
                 {item.content}

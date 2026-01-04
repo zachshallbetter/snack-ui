@@ -1,5 +1,6 @@
 import React, { useRef, useMemo, createRef, memo, useCallback } from 'react';
 import { useBlobAnimation } from '../hooks/useBlobAnimation';
+import { Toggle } from './ui/Toggle';
 
 export interface BlobTabOption {
   id: string;
@@ -172,27 +173,36 @@ export const BlobTabs: React.FC<BlobTabsProps> = memo(({
             {/* 
               LAYER 2: THE TEXT (Unfiltered)
               This layer sits exactly on top but is not affected by the goo filter.
+              Uses Toggle primitive for consistent tab button rendering.
             */}
-            {options.map((opt) => (
-                <button
-                    key={opt.id}
-                    ref={optionRefs[opt.id]}
-                    onClick={() => handleTabChange(opt.id)}
-                    tabIndex={value === opt.id ? 0 : -1} // Only active tab is focusable
-                    className={`
-                        relative z-10 px-4 md:px-6 h-full rounded-full text-[10px] font-black uppercase tracking-[0.15em] transition-colors duration-500 outline-none flex-1 md:flex-none whitespace-nowrap cursor-pointer
-                        focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2
-                        ${value === opt.id ? 'text-white' : 'text-gray-400 hover:text-gray-600'}
-                    `}
-                    role="tab"
-                    aria-selected={value === opt.id}
-                    aria-controls={`tabpanel-${opt.id}`}
-                    aria-label={opt.ariaLabel || opt.label}
-                    id={`tab-${opt.id}`}
-                >
-                    {opt.label}
-                </button>
-            ))}
+            {options.map((opt) => {
+                const isActive = value === opt.id;
+                return (
+                    <Toggle
+                        key={opt.id}
+                        ref={optionRefs[opt.id]}
+                        isActive={isActive}
+                        activeVariant="primary"
+                        size="sm"
+                        onClick={() => handleTabChange(opt.id)}
+                        tabIndex={isActive ? 0 : -1} // Only active tab is focusable
+                        className={`
+                            relative z-10 px-4 md:px-6 h-full flex-1 md:flex-none whitespace-nowrap
+                            focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2
+                            transition-colors duration-[var(--duration-base)] ease-[var(--ease-out)]
+                            touch-manipulation
+                            ${isActive ? 'text-white' : 'text-gray-400 hover:text-gray-600 active:scale-95'}
+                        `}
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-controls={`tabpanel-${opt.id}`}
+                        aria-label={opt.ariaLabel || opt.label}
+                        id={`tab-${opt.id}`}
+                    >
+                        {opt.label}
+                    </Toggle>
+                );
+            })}
         </div>
     </div>
   );

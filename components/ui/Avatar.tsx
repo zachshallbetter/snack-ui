@@ -1,5 +1,6 @@
 import React from 'react';
 import { Surface } from './Surface';
+import { Icon } from './Icon';
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 export type AvatarShape = 'circle' | 'square';
@@ -95,7 +96,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   return (
     <div
       data-component="avatar"
-      className={`relative inline-block ${sizes.container} ${className}`}
+      className={`relative inline-block ${sizes.container} transition-transform duration-[var(--duration-base)] ease-[var(--ease-out)] hover:scale-110 ${className}`}
     >
       <Surface
         variant="default"
@@ -121,7 +122,7 @@ export const Avatar: React.FC<AvatarProps> = ({
           />
         ) : (
           <span className="select-none">
-            {name ? getInitials(name) : <i className={`fas ${fallbackIcon}`}></i>}
+            {name ? getInitials(name) : <Icon name={fallbackIcon} size={size === 'xs' ? 'xs' : size === 'sm' ? 'sm' : size === 'lg' ? 'lg' : size === 'xl' ? 'xl' : 'md'} aria-hidden="true" />}
           </span>
         )}
       </Surface>

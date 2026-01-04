@@ -56,44 +56,76 @@ export const Card: React.FC<CardProps> = ({
     handleMouseLeave: () => {},
   };
 
+  // Determine if interactive
+  const isInteractive = variant === 'interactive' || onClick;
+  
+  // Shadow class mapping
+  const getShadowClass = (): string => {
+    if (shadow === 'none') return 'shadow-l0';
+    if (customShadow) return ''; // Will use inline style
+    
+    // Variant-specific shadow overrides
+    if (variant === 'elevated') return 'shadow-l2';
+    if (variant === 'interactive') return 'shadow-l1';
+    if (variant === 'glass') return 'shadow-glass';
+    
+    const shadowMap: Record<string, string> = {
+      '1': 'shadow-l1',
+      '2': 'shadow-l2',
+      '3': 'shadow-l3',
+      'glass': 'shadow-glass',
+    };
+    
+    return shadowMap[shadow] || 'shadow-l1';
+  };
+  
+  // Interactive shadow class for hover states
+  // Only add shadow-interactive when the card is actually interactive (has onClick or variant is 'interactive')
+  const getInteractiveShadowClass = (): string => {
+    if (!isInteractive) return '';
+    
+    // Base shadow-interactive class
+    let baseClass = 'shadow-interactive';
+    
+    // Add level-specific class based on shadow prop
+    if (shadow === '1') return `${baseClass} shadow-interactive-l1`;
+    if (shadow === '2') return `${baseClass} shadow-interactive-l2`;
+    if (shadow === '3') return `${baseClass} shadow-interactive-l3`;
+    
+    // Default to l1 if shadow is not specified or is 'none'
+    return `${baseClass} shadow-interactive-l1`;
+  };
+
   // Variant-based styling
   const variantStyles = {
     default: {
       bg: background || 'bg-white',
-      shadow: shadow === 'none' ? '' : `shadow-[var(--shadow-${shadow})]`,
       border: border || 'border border-gray-100',
     },
     elevated: {
       bg: background || 'bg-white',
-      shadow: shadow === 'none' ? '' : `shadow-[var(--shadow-2)]`,
       border: border || 'border border-gray-100',
     },
     interactive: {
       bg: background || 'bg-white',
-      shadow: shadow === 'none' ? '' : `shadow-[var(--shadow-1)]`,
       border: border || 'border border-gray-100',
     },
     glass: {
       bg: background || 'bg-white/90 backdrop-blur-xl',
-      shadow: shadow === 'none' ? '' : `shadow-[var(--shadow-glass)]`,
       border: border || 'border-glass',
     },
   };
 
   const styles = variantStyles[variant];
 
-  // Shadow class mapping
-  const shadowClass = shadow === 'none' 
-    ? '' 
-    : shadow === 'glass'
-    ? `shadow-[var(--shadow-glass)]`
-    : `shadow-[var(--shadow-${shadow})]`;
-
   // Determine if holographic texture needs special glare
   const isHolographic = texture === 'glitter'; // Can be extended for holographic
 
   // Since tilt is disabled, we can merge container and rotate refs
   const cardRef = tilt ? tiltHooks.rotateRef : tiltHooks.containerRef;
+  
+  const shadowClass = getShadowClass();
+  const interactiveShadowClass = getInteractiveShadowClass();
 
   return (
     <div
@@ -103,12 +135,12 @@ export const Card: React.FC<CardProps> = ({
       onMouseMove={tilt ? tiltHooks.handleMouseMove : undefined}
       onMouseEnter={tilt ? tiltHooks.handleMouseEnter : undefined}
       onMouseLeave={tilt ? tiltHooks.handleMouseLeave : undefined}
-      className={`group relative w-full h-full rounded-[var(--radius-xl)] ${tilt ? 'perspective-1000 transform-style-3d' : ''} overflow-hidden ${styles.bg} ${styles.border} ${customShadow ? '' : (variant === 'interactive' ? styles.shadow : shadowClass)} ${variant === 'interactive' ? 'transition-shadow duration-[var(--duration-slow)] ease-[var(--ease-out)]' : ''} ${onClick ? 'cursor-pointer' : ''} ${className}`}
+      className={`group relative w-full h-full rounded-[var(--radius-xl)] ${tilt ? 'perspective-1000 transform-style-3d' : ''} overflow-hidden ${styles.bg} ${styles.border} ${shadowClass} ${interactiveShadowClass} ${onClick ? 'cursor-pointer touch-manipulation focus-visible:ring-2 focus-visible:ring-pink-300 focus-visible:ring-offset-2' : ''} ${className}`}
       style={{
         transition: tilt && !tiltHooks.isHovering 
           ? 'transform var(--duration-slower) var(--ease-out)' 
           : undefined,
-        boxShadow: customShadow || undefined,
+        ...(customShadow ? { boxShadow: customShadow } : {}),
       }}
     >
       {/* Texture Overlay - directly on card */}

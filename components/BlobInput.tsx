@@ -1,7 +1,8 @@
 import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { useVerticalMorph, MorphState } from '../hooks/useVerticalMorph';
 import { InputSideBar } from './InputSideBar';
-import { Label } from './Typography';
+import { Label } from './ui/Typography';
+import { Icon } from './ui/Icon';
 import { TextureOverlay } from './TextureOverlay';
 
 
@@ -280,7 +281,7 @@ export const BlobInput: React.FC<BlobInputProps> = ({
                 {/* Unified Left Icon Slot */}
                 {icon && (
                     <div className={`shrink-0 flex items-center justify-center text-gray-400 ${isSmall ? 'w-4' : 'w-5'}`}>
-                        <i className={`fas ${icon} ${isSmall ? 'text-xs' : 'text-sm'}`}></i>
+                        <Icon name={icon} size={isSmall ? 'xs' : 'sm'} aria-hidden="true" />
                     </div>
                 )}
 
@@ -332,10 +333,19 @@ export const BlobInput: React.FC<BlobInputProps> = ({
                             className={`bg-transparent w-full outline-none font-bold placeholder-gray-300 block
                                 ${validationStatus === 'error' ? 'text-red-800 placeholder-red-300' : 'text-gray-600'}
                                 ${textSizeClass} ${className}
-                                focus:shadow-none focus-visible:shadow-none`} 
+                                focus:shadow-none focus-visible:shadow-none
+                                focus-visible:ring-0`} 
                             type={inputType}
                             aria-invalid={validationStatus === 'error'}
                             aria-describedby={validationMessage ? errorId : undefined}
+                            onKeyDown={(e) => {
+                              // Allow Escape to blur input
+                              if (e.key === 'Escape') {
+                                (e.target as HTMLInputElement).blur();
+                              }
+                              // Call original onKeyDown if provided
+                              props.onKeyDown?.(e as any);
+                            }}
                             {...(props as React.InputHTMLAttributes<HTMLInputElement>)}
                         />
                     )}
@@ -355,7 +365,7 @@ export const BlobInput: React.FC<BlobInputProps> = ({
                         role="button"
                         aria-label={isPassword ? (showPassword ? "Hide password" : "Show password") : undefined}
                     >
-                         <i className={`fas ${activeRightIcon} ${isSmall ? 'text-[10px]' : 'text-xs'}`}></i>
+                         <Icon name={activeRightIcon} size={isSmall ? 'xs' : 'sm'} aria-hidden="true" />
                     </div>
                 )}
             </div>
@@ -371,10 +381,15 @@ export const BlobInput: React.FC<BlobInputProps> = ({
                             ${validationStatus === 'error' ? 'text-red-500' : 
                               validationStatus === 'loading' ? 'text-amber-500' : 'text-emerald-500'}
                         `}>
-                            <i className={`fas 
-                                ${validationStatus === 'error' ? 'fa-exclamation-circle' : 
-                                  validationStatus === 'loading' ? 'fa-circle-notch fa-spin' : 'fa-check-circle'}
-                            `}></i>
+                            <Icon 
+                                name={
+                                    validationStatus === 'error' ? 'fa-exclamation-circle' : 
+                                    validationStatus === 'loading' ? 'fa-circle-notch' : 'fa-check-circle'
+                                } 
+                                size="xs" 
+                                className={validationStatus === 'loading' ? 'animate-spin' : ''}
+                                aria-hidden="true"
+                            />
                             {validationMessage}
                         </p>
                     </div>
@@ -413,7 +428,7 @@ export const BlobInput: React.FC<BlobInputProps> = ({
                                     aria-selected={String(opt.value) === String(currentSelectValue)}
                                 >
                                     <span>{opt.label}</span>
-                                    {String(opt.value) === String(currentSelectValue) && <i className="fas fa-check"></i>}
+                                    {String(opt.value) === String(currentSelectValue) && <Icon name="fa-check" size="xs" aria-hidden="true" />}
                                 </button>
                             ))}
                         </div>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Block } from './Block';
-import { HeadingL, Lead, Label } from './Typography';
+import { HeadingL, Lead, Label } from './ui/Typography';
+import { Icon } from './ui/Icon';
 import { BlobInput } from './BlobInput';
 
 
@@ -56,7 +57,7 @@ export const CtaBlock: React.FC<CtaBlockProps> = ({
                 <img src={avatarImage} alt="Avatar" className="w-8 h-8 rounded-full bg-gray-300 grayscale" />
             ) : (
                 <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-500 text-xs">
-                    <i className="fas fa-user"></i>
+                    <Icon name="fa-user" size="xs" aria-hidden="true" />
                 </div>
             )}
             <span className="text-xs text-gray-400 font-medium">No spam. Unsubscribe whenever.</span>

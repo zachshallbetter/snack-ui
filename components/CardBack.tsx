@@ -3,7 +3,8 @@ import React from 'react';
 import { Product } from '../types';
 import { Card } from './ui/Card';
 import { IconButton } from './IconButton';
-import { HeadingM, HeadingS, Label, Caption, Body } from './Typography';
+import { HeadingM, HeadingS, Label, Caption, Body } from './ui/Typography';
+import { Icon } from './ui/Icon';
 
 export type CardBackVariant = 'delete' | 'details';
 
@@ -32,7 +33,7 @@ export const CardBack: React.FC<CardBackProps> = ({ variant, product, onClose, o
         <div className="h-full w-full p-6 flex flex-col items-center text-center justify-between relative animate-fadeIn">
               <div className="flex-1 flex flex-col items-center justify-center w-full">
                   <div className="w-20 h-20 bg-red-50 rounded-[1.8rem] flex items-center justify-center text-red-500 text-3xl mb-6 shadow-sm border border-red-100">
-                      <i className="fas fa-trash-alt"></i>
+                      <Icon name="fa-trash-alt" size="xl" aria-hidden="true" />
                   </div>
                   <HeadingS className="mb-2">Delete Sticker?</HeadingS>
                   <Caption className="mb-8 px-4 text-gray-400 font-bold">
@@ -43,13 +44,15 @@ export const CardBack: React.FC<CardBackProps> = ({ variant, product, onClose, o
               <div className="grid grid-cols-2 gap-3 w-full border-t border-gray-100 pt-6">
                   <button
                       onClick={(e) => { e.stopPropagation(); onClose(); }}
-                      className="py-3 bg-white border border-gray-200 text-gray-600 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-gray-50 cursor-pointer transition-colors"
+                      className="min-h-[44px] py-3 bg-white border border-gray-200 text-gray-600 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-2 cursor-pointer transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] active:scale-95 touch-manipulation"
+                      aria-label="Cancel deletion"
                   >
                       Cancel
                   </button>
                   <button
                       onClick={(e) => { e.stopPropagation(); onAction(); }}
-                      className="py-3 bg-red-500 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-red-600 shadow-lg shadow-red-200 cursor-pointer transition-colors"
+                      className="min-h-[44px] py-3 bg-red-500 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-red-600 shadow-lg shadow-red-200 focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 cursor-pointer transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] active:scale-95 touch-manipulation"
+                      aria-label="Confirm deletion"
                   >
                       Delete
                   </button>
@@ -67,7 +70,7 @@ export const CardBack: React.FC<CardBackProps> = ({ variant, product, onClose, o
                     size="sm"
                     variant="default"
                     onClick={(e) => { e.stopPropagation(); onClose(); }}
-                    className="w-8 h-8 rounded-full bg-white border border-gray-100 hover:bg-gray-50 text-gray-400 shadow-sm hover:text-gray-900"
+                    className="min-w-[32px] min-h-[32px] w-8 h-8 rounded-full bg-white border border-gray-100 hover:bg-gray-50 text-gray-400 shadow-sm hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-2 transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] active:scale-95 touch-manipulation"
                     ariaLabel="Close details"
                   />
                </div>
@@ -118,9 +121,10 @@ export const CardBack: React.FC<CardBackProps> = ({ variant, product, onClose, o
 
                <button
                  onClick={onAction}
-                 className="w-full py-3.5 bg-gray-900 text-white rounded-xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-black shadow-lg shadow-gray-200 flex items-center justify-center gap-2 mt-auto shrink-0 cursor-pointer transition-colors"
+                 className="w-full min-h-[44px] py-3.5 bg-gray-900 text-white rounded-xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-black shadow-lg shadow-gray-200 focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:ring-offset-2 flex items-center justify-center gap-2 mt-auto shrink-0 cursor-pointer transition-all duration-[var(--duration-base)] ease-[var(--ease-out)] active:scale-95 touch-manipulation"
+                 aria-label="Download asset"
                >
-                  <i className="fas fa-cloud-download-alt"></i> Download Asset
+                  <Icon name="fa-cloud-download-alt" size="sm" aria-hidden="true" /> Download Asset
                </button>
             </div>
           )}

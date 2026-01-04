@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
-import { HeadingS, Label, Mono } from './Typography';
-
+import { HeadingS, Label, Mono, Caption } from './ui/Typography';
+import { Icon } from './ui/Icon';
 import { ToggleGroup } from './ToggleGroup';
 
 export const AtomicAnatomyBlock: React.FC = () => {
@@ -10,45 +10,6 @@ export const AtomicAnatomyBlock: React.FC = () => {
 
   const isVisible = (layer: string) => activeLayer === 'all' || activeLayer === layer;
 
-  // Custom Labels for the Segmented Control
-  const controlOptions = [
-      { 
-          value: 'padding', 
-          label: (
-              <div className="flex flex-col items-center">
-                  <span className="text-[9px] font-bold uppercase tracking-widest opacity-60 mb-0.5">Padding</span>
-                  <span className="font-mono text-[10px] font-bold">Auto</span>
-              </div>
-          )
-      },
-      { 
-          value: 'radius', 
-          label: (
-              <div className="flex flex-col items-center">
-                  <span className="text-[9px] font-bold uppercase tracking-widest opacity-60 mb-0.5">Radius</span>
-                  <span className="font-mono text-[10px] font-bold">40px</span>
-              </div>
-          )
-      },
-      { 
-          value: 'type', 
-          label: (
-              <div className="flex flex-col items-center">
-                  <span className="text-[9px] font-bold uppercase tracking-widest opacity-60 mb-0.5">Type</span>
-                  <span className="font-mono text-[10px] font-bold">Inter</span>
-              </div>
-          )
-      },
-      {
-          value: 'all',
-          label: (
-              <div className="flex flex-col items-center">
-                  <span className="text-[9px] font-bold uppercase tracking-widest opacity-60 mb-0.5">View</span>
-                  <span className="font-mono text-[10px] font-bold">All</span>
-              </div>
-          )
-      }
-  ];
 
   return (
     <div className="w-full h-full bg-gray-900 rounded-[var(--radius-xl)] p-8 md:p-12 text-white relative overflow-hidden flex flex-col justify-between min-h-[500px] animate-fadeInUp shadow-2xl">
@@ -60,7 +21,7 @@ export const AtomicAnatomyBlock: React.FC = () => {
       <div className="flex justify-between items-start mb-8 relative z-10">
         <div className="flex items-center gap-4">
            <div className="w-12 h-12 rounded-2xl bg-[var(--primary)] flex items-center justify-center shadow-lg shadow-pink-500/20 shrink-0">
-              <i className="fas fa-bezier-curve text-white text-lg"></i>
+              <Icon name="fa-bezier-curve" size="lg" className="text-white" aria-hidden="true" />
            </div>
            <div>
               <HeadingS className="text-white mb-0.5 tracking-widest text-sm md:text-base uppercase">Atomic Anatomy</HeadingS>
@@ -80,66 +41,115 @@ export const AtomicAnatomyBlock: React.FC = () => {
             onMouseUp={() => setIsPressed(false)}
             onMouseLeave={() => setIsPressed(false)}
           >
-              {/* The Subject: Sticker Button */}
+              {/* The Subject: Sticker Button - Display element, not interactive */}
               <button 
-                className="relative z-10 bg-white text-gray-900 px-12 py-6 rounded-[var(--radius-xl)] font-black text-4xl shadow-[0_2px_20px_rgba(0,0,0,0.5)] select-none hover:shadow-[0_15px_40px_-10px_rgba(255,255,255,0.3)] transition-shadow duration-300 cursor-pointer"
+                type="button"
+                className="relative z-10 bg-white text-gray-900 px-12 py-6 rounded-[var(--radius-xl)] font-black text-4xl shadow-[0_2px_20px_rgba(0,0,0,0.5)] select-none hover:shadow-[0_15px_40px_-10px_rgba(255,255,255,0.3)] transition-shadow duration-300 cursor-pointer border-0 outline-none"
+                aria-label="Sticker button example"
+                id="sticker-button"
               >
                   Sticker
               </button>
 
-              {/* Anatomy Annotations (SVG Overlay) */}
-              <svg className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[300px] pointer-events-none overflow-visible z-20">
+              {/* Anatomy Annotations (SVG Overlay) - Centered to match button */}
+              <svg 
+                className="absolute pointer-events-none overflow-visible z-20" 
+                style={{
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  width: '400px',
+                  height: '200px'
+                }}
+                viewBox="0 0 400 200"
+              >
                   
-                  {/* Padding Box (Dashed) */}
+                  {/* Padding Box (Dashed) - 24px padding around button (px-12/2 = 24px, py-6/2 = 24px) */}
                   <g className={`transition-all duration-500 ${isVisible('padding') ? 'opacity-100' : 'opacity-5 blur-[1px]'}`}>
                     <rect 
-                        x="50%" y="50%" 
-                        width="230" height="100" 
+                        x="24" y="24" 
+                        width="352" height="152" 
                         rx="40" 
-                        transform="translate(-115, -50)"
                         fill="none" 
                         stroke="white" 
                         strokeWidth="1.5" 
                         strokeDasharray="4 4" 
                         className="opacity-30"
                     />
-                    <line x1="0" y1="-50" x2="0" y2="-70" stroke="white" strokeWidth="1" className="opacity-30" />
-                    <text x="5" y="-60" fill="white" fontSize="10" fontFamily="monospace" className="opacity-50">padding-6</text>
+                    <line x1="200" y1="24" x2="200" y2="8" stroke="white" strokeWidth="1" className="opacity-30" />
+                    <text x="200" y="4" fill="white" fontSize="10" fontFamily="monospace" className="opacity-50" textAnchor="middle">padding-6</text>
                   </g>
                   
-                  {/* Radius Arc Indicator */}
+                  {/* Radius Arc Indicator - Top right corner, 40px radius */}
                   <g className={`transition-all duration-500 ${isVisible('radius') ? 'opacity-100' : 'opacity-5 blur-[1px]'}`}>
                     <path 
-                        d="M 175 -50 Q 215 -50 215 -10" 
-                        transform="translate(0, 0)"
+                        d="M 336 24 Q 376 24 376 64" 
                         fill="none" 
                         stroke="var(--cyan)" 
                         strokeWidth="2.5"
                         strokeLinecap="round"
                         className="drop-shadow-[0_0_8px_rgba(0,229,255,0.6)]" 
                     />
-                    <text x="225" y="-20" fill="var(--cyan)" fontSize="12" fontFamily="monospace" fontWeight="bold" className="drop-shadow-md">R.xl</text>
+                    <text x="390" y="50" fill="var(--cyan)" fontSize="12" fontFamily="monospace" fontWeight="bold" className="drop-shadow-md">R.xl</text>
                   </g>
 
-                  {/* Typography Baseline */}
+                  {/* Typography Baseline - Centered vertically in button (100px from top of 200px viewBox) */}
                   <g className={`transition-all duration-500 ${isVisible('type') ? 'opacity-100' : 'opacity-5 blur-[1px]'}`}>
-                     <line x1="-80" y1="5" x2="80" y2="5" stroke="var(--primary)" strokeWidth="1" strokeDasharray="2 2" className="opacity-60" />
-                     <text x="-115" y="8" fill="var(--primary)" fontSize="10" fontFamily="monospace" className="opacity-80">Baseline</text>
+                     <line x1="80" y1="100" x2="320" y2="100" stroke="var(--primary)" strokeWidth="1" strokeDasharray="2 2" className="opacity-60" />
+                     <text x="60" y="103" fill="var(--primary)" fontSize="10" fontFamily="monospace" className="opacity-80">Baseline</text>
                   </g>
 
               </svg>
           </div>
       </div>
 
-      {/* Footer Metrics - Using Goopy Control */}
-      <div className="relative z-10">
-          <ToggleGroup 
+      {/* Footer Metrics - Segmented Control */}
+      <div className="relative z-10 mt-8">
+          <ToggleGroup
               variant="dark"
-              options={controlOptions}
+              size="sm"
+              enableBlob={false}
+              width="fill"
+              options={[
+                  {
+                      value: 'padding',
+                      label: (
+                          <div className="flex flex-col items-center gap-1">
+                              <Caption className="font-bold uppercase tracking-widest">Padding</Caption>
+                              <Mono className="text-[10px] font-bold bg-purple-200 px-2 py-0.5 rounded-lg">Auto</Mono>
+                          </div>
+                      ),
+                  },
+                  {
+                      value: 'radius',
+                      label: (
+                          <div className="flex flex-col items-center gap-1">
+                              <Caption className="font-bold uppercase tracking-widest">Radius</Caption>
+                              <Mono className="text-[10px] font-bold bg-purple-200 px-2 py-0.5 rounded-lg">40px</Mono>
+                          </div>
+                      ),
+                  },
+                  {
+                      value: 'type',
+                      label: (
+                          <div className="flex flex-col items-center gap-1">
+                              <Caption className="font-bold uppercase tracking-widest">Type</Caption>
+                              <Mono className="text-[10px] font-bold bg-purple-200 px-2 py-0.5 rounded-lg">Inter</Mono>
+                          </div>
+                      ),
+                  },
+                  {
+                      value: 'all',
+                      label: (
+                          <div className="flex flex-col items-center gap-1">
+                              <Caption className="font-bold uppercase tracking-widest">View</Caption>
+                              <Mono className="text-[10px] font-bold bg-purple-200 px-2 py-0.5 rounded-lg">All</Mono>
+                          </div>
+                      ),
+                  },
+              ]}
               value={activeLayer}
-              onChange={(val) => setActiveLayer(val)}
-              blobColor="bg-gray-700"
-              hideSideBar
+              onChange={(val) => setActiveLayer(val as 'all' | 'padding' | 'radius' | 'type')}
           />
       </div>
     </div>
