@@ -1,6 +1,6 @@
 # Visual Testing
 
-This directory contains Playwright visual regression tests for the sticker-snack application.
+This directory contains Playwright visual regression tests for the snack-ui application.
 
 ## Setup
 

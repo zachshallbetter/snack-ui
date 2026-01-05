@@ -1,4 +1,4 @@
-# Sticker Snack
+# Snack UI
 
 A delightful design system and component library for sticker e-commerce, built with React, TypeScript, and Tailwind CSS.
 
@@ -64,7 +64,7 @@ npm run preview
 ## Project Structure
 
 ```
-sticker-snack/
+snack-ui/
 ├── components/          # React components
 │   └── styleguide/     # Style guide sections
 ├── hooks/              # Custom React hooks
