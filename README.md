@@ -4,7 +4,7 @@ A delightful design system and component library for sticker e-commerce, built w
 
 ## Features
 
-- 🎨 Comprehensive design system with style guide
+- 🎨 Design system with a style guide
 - 🛍️ E-commerce interface with product cards, cart, and orders
 - 🎭 Interactive components with blob animations and magnetic effects
 - 📱 Responsive design with mobile-first approach
@@ -41,7 +41,7 @@ A delightful design system and component library for sticker e-commerce, built w
    npm run dev
    ```
 
-3. Open your browser and navigate to `http://localhost:3000`
+3. Open your browser and navigate to `http://localhost:3333`
 
 ### Build for Production
 
@@ -52,6 +52,14 @@ npm run build
 ```
 
 The built files will be in the `dist` directory.
+
+### Checks
+
+```bash
+pnpm type-check          # tsc --noEmit
+pnpm test:visual         # Playwright visual regression tests
+pnpm test:visual:update  # update snapshots
+```
 
 ### Preview Production Build
 
@@ -65,12 +73,15 @@ npm run preview
 
 ```
 snack-ui/
-├── components/          # React components
-│   └── styleguide/     # Style guide sections
+├── components/         # React components
+│   └── ui/             # Shared UI primitives
 ├── hooks/              # Custom React hooks
 ├── pages/              # Page components
+├── utils/              # Helpers: animations, formatting, validation, keyboard, theme
+├── types/, types.ts    # TypeScript type definitions
+├── docs/               # Component API, composition and accessibility docs (see docs/README.md)
+├── tests/visual/       # Playwright visual regression specs and snapshots
 ├── App.tsx             # Main application component
-├── types.ts            # TypeScript type definitions
 └── vite.config.ts      # Vite configuration
 ```
 
@@ -176,7 +187,6 @@ The project includes reusable UI components in `components/ui/`:
 - **Pagination** - Page navigation
 - **Alert** - Notification alerts
 - **LoadingSpinner** - Loading indicator
-- **FormField** - Form field wrapper
 
 ### Custom Hooks
 
@@ -204,4 +214,4 @@ Utility functions in `utils/`:
 
 ## License
 
-Private project
+No license file is included in this repository, so no permission to reuse the code is granted. All rights reserved.
