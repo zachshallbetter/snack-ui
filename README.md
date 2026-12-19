@@ -2,6 +2,8 @@
 
 **Build a sticker storefront with reusable React components.** Snack UI provides a TypeScript and Tailwind component library with a style guide.
 
+[![package](https://img.shields.io/badge/package-2.4.0-1bb39c)](package.json)
+
 ## Features
 
 - 🎨 Design system with a style guide
