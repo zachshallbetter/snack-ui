@@ -1,6 +1,6 @@
 # Snack UI
 
-A delightful design system and component library for sticker e-commerce, built with React, TypeScript, and Tailwind CSS.
+**Build a sticker storefront with reusable React components.** Snack UI provides a TypeScript and Tailwind component library with a style guide.
 
 ## Features
 
